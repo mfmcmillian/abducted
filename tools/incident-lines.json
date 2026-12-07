@@ -1,0 +1,66 @@
+[
+  {
+    "name": "classification-0",
+    "text": "Weather balloon. Continue loading.",
+    "voice": "SAz9YHcvj6GT2YYXdXww",
+    "model": "eleven_v3",
+    "stability": 0.5,
+    "style": 0
+  },
+  {
+    "name": "classification-1",
+    "text": "Atmospheric interference. Continue loading.",
+    "voice": "SAz9YHcvj6GT2YYXdXww",
+    "model": "eleven_v3",
+    "stability": 0.5,
+    "style": 0
+  },
+  {
+    "name": "classification-2",
+    "text": "Swamp gas. Continue loading.",
+    "voice": "SAz9YHcvj6GT2YYXdXww",
+    "model": "eleven_v3",
+    "stability": 0.5,
+    "style": 0
+  },
+  {
+    "name": "cargo-check",
+    "text": "[matter-of-fact] Cargo check. Four accounted for. Outer hatch is",
+    "voice": "CwhRBWXzGAHq8TQ4Fs17",
+    "model": "eleven_v3",
+    "stability": 0.5,
+    "style": 0
+  },
+  {
+    "name": "dont-open",
+    "text": "[quietly] Don't open it.",
+    "voice": "CwhRBWXzGAHq8TQ4Fs17",
+    "model": "eleven_v3",
+    "stability": 0.5,
+    "style": 0
+  },
+  {
+    "name": "already-did",
+    "text": "[quietly] You already did.",
+    "voice": "EXAVITQu4vr4xnSDxMaL",
+    "model": "eleven_v3",
+    "stability": 0.5,
+    "style": 0
+  },
+  {
+    "name": "hatch-knock",
+    "sfx": "Two restrained hollow knocks from inside a heavy metal hatch. Quiet mechanical room. No music, no voices.",
+    "seconds": 2,
+    "model": "eleven_v3",
+    "stability": 0.5,
+    "style": 0
+  },
+  {
+    "name": "recorder-click",
+    "sfx": "One close mechanical cassette recorder play button click, then a faint tape motor. No voices, no music.",
+    "seconds": 1,
+    "model": "eleven_v3",
+    "stability": 0.5,
+    "style": 0
+  }
+]

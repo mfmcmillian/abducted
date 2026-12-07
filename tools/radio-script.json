@@ -1,84 +1,210 @@
 {
-  "voices": { "dale": "HIGUfNOdjuWQwwapnTRW", "tammy": "EXAVITQu4vr4xnSDxMaL" },
+  "voices": {
+    "dale": "KnmrShnMGV2mPXJZSH8v",
+    "tammy": "U7QdEsfRT6SXMGfRQbyN"
+  },
+  "model": "eleven_v3",
   "episodes": [
     {
       "id": "ep1",
-      "title": "The Pickup",
+      "title": "01 / Roadside",
       "tier": 0,
       "lines": [
-        ["tammy", "This is Tammy Pruitt, and that's my husband Dale, and we are broadcasting from inside the thing that took us."],
-        ["dale", "We were on Route 14 outside Harlan. The radio quit mid-song. Then every cow in Erwin's field turned its head at once. Same direction. Up."],
-        ["tammy", "Dale said it was the weather. Dale says a lot of things are the weather."],
-        ["dale", "The light came down white and quiet, like snow falling the wrong way. The truck came with us. The dog did not."],
-        ["tammy", "They apologised. Very polite. They said we weren't on the list, and would we like to go home."],
-        ["dale", "And here is the part I can't explain to you. We looked at each other, and neither one of us said yes."],
-        ["tammy", "The beds hum here. All night. You get used to it. You get used to it faster than you'd think."]
+        [
+          "dale",
+          "[quietly] Tammy, stay in the truck.",
+          0.8
+        ],
+        [
+          "dale",
+          "I'm recording this for Erwin. We're at his south field. The fence is still up. All the cattle are gone. There's no tracks by the gate.",
+          0.4
+        ],
+        [
+          "tammy",
+          "Dale. Get in.",
+          0.15
+        ],
+        [
+          "dale",
+          "Hang on. Somebody's calling from the ditch.",
+          0.35
+        ],
+        [
+          "tammy",
+          "[quietly] That's my voice. Get in the truck.",
+          0.05
+        ]
       ]
     },
     {
       "id": "ep2",
-      "title": "Ten",
+      "title": "02 / Inventory",
       "tier": 1,
       "lines": [
-        ["dale", "The hole out the window ate ten cows today. The crew calls that a good start. I call it a number I keep hearing in my sleep."],
-        ["tammy", "He named them. Every one. He says you have to, or they just become a count."],
-        ["dale", "Number seven was a Gerald. Red collar, white blaze, looked right at me before it went in. Didn't look scared. That's the thing."],
-        ["tammy", "Nothing here looks scared. Not the cows. Not us. I've started wondering if that's something they do to you, or something you do to yourself."],
-        ["dale", "After the tenth one, the lights in the long hallway stopped flickering. Steadied right out, like a held breath let go."],
-        ["tammy", "Keep sending them, folks. I say that like a joke. Listen to me. It isn't coming out like a joke."]
+        [
+          "tammy",
+          "It's Tuesday. I think. They've put our things in a room. Dale's jacket. The keys. That little radio from the kitchen.",
+          0.45
+        ],
+        [
+          "tammy",
+          "I wrote down what was missing. Then I found the list already in the drawer. Same spelling mistake. I always put two Ls in calendar.",
+          0.9
+        ],
+        [
+          "tammy",
+          "Dale says I must have done it yesterday. He won't look at the date.",
+          0.5
+        ],
+        [
+          "tammy",
+          "[quietly] I'm putting this under the radio. If there's another one here tomorrow, don't move it.",
+          0.1
+        ]
       ]
     },
     {
       "id": "ep3",
-      "title": "Thirty",
+      "title": "03 / Return Channel",
       "tier": 2,
       "lines": [
-        ["tammy", "Thirty. The captain said the hole has filled out. He said it the way you'd talk about a boy after a summer of farm work."],
-        ["dale", "It's bigger. I held my thumb up to the glass the way my dad taught me for deer, and it doesn't cover it anymore."],
-        ["tammy", "The ship runs warmer now. The walls tick at night, the way a stove ticks cooling. Except they're not cooling."],
-        ["dale", "Tammy's been redecorating the pod bay. Curtains. She found fabric somewhere. I didn't ask where."],
-        ["tammy", "Somebody has to make it a home. You make it a home, and then it is one, and then you stop asking how you got there."],
-        ["dale", "We are not leaving. I want to be clear that nobody has told us we can't."]
+        [
+          "dale",
+          "Return channel three. Testing. They said we'd hear the house phone when it connected.",
+          1.2
+        ],
+        [
+          "tammy",
+          "[quietly] What did you hear?",
+          0.2
+        ],
+        [
+          "dale",
+          "You. Asking me to open the front door.",
+          0.6
+        ],
+        [
+          "tammy",
+          "I was here.",
+          0.3
+        ],
+        [
+          "dale",
+          "I know. I could see you through the glass.",
+          1
+        ],
+        [
+          "dale",
+          "I've pulled the cable. I'm leaving it out. Don't let them reconnect it.",
+          0.1
+        ]
       ]
     },
     {
       "id": "ep4",
-      "title": "Mauve",
+      "title": "04 / Television",
       "tier": 3,
       "lines": [
-        ["dale", "The sky outside changed colour in the night. Seventy-five cows, the crew says, like it's a weather report."],
-        ["tammy", "It's mauve."],
-        ["dale", "It's purple."],
-        ["tammy", "I sold curtains at Ferguson's for eleven years, Dale. It's mauve. It's the exact mauve of a bruise on the third day."],
-        ["dale", "The captain says the hole is bending light now. Things out the window arrive a half second after they happen. Including, I think, us."],
-        ["tammy", "He stood at that glass four hours yesterday. When I said his name, he answered before I finished saying it."],
-        ["dale", "Send more cows. It likes them. And I have started to want what it wants, and I'd be lying if I said I minded."]
+        [
+          "tammy",
+          "The television's showing our living room again. There's a cup on the table. Dale broke that cup in March.",
+          0.5
+        ],
+        [
+          "tammy",
+          "I've been watching the window. A car goes past, then a man with a dog. Same car. Same man. Every forty seconds.",
+          1
+        ],
+        [
+          "tammy",
+          "[quietly] Someone's in Dale's chair now. I can't see their face.",
+          0.7
+        ],
+        [
+          "tammy",
+          "They've picked up the remote.",
+          1.4
+        ],
+        [
+          "tammy",
+          "Dale? It changed the channel in here.",
+          0.05
+        ]
       ]
     },
     {
       "id": "ep5",
-      "title": "Company",
+      "title": "05 / Open Microphone",
       "tier": 4,
       "lines": [
-        ["tammy", "A second ship came out of nothing last night, right beside us. No sound. Just there, the way a thought is suddenly there."],
-        ["dale", "I said it's the in-laws. Tammy didn't laugh. Tammy always laughs at that one."],
-        ["tammy", "It isn't my mother, Dale. My mother never sat that still."],
-        ["dale", "The crew's excited. A hole this size draws visitors, they say. A hundred and fifty cows, and we're a destination."],
-        ["tammy", "I watched it a long time. It never moved. But around three in the morning every light on it came on at once, and I swear to you they were facing us."],
-        ["dale", "If you see it from the windows, wave. If something waves back, don't tell me how many arms. I've decided I'd rather not know."]
+        [
+          "dale",
+          "Leave the music on. Come over here.",
+          0.4
+        ],
+        [
+          "tammy",
+          "Did you get it?",
+          0.2
+        ],
+        [
+          "dale",
+          "The recording from the truck. Listen to the bit before the light comes down. There's somebody breathing right by the microphone.",
+          0.5
+        ],
+        [
+          "tammy",
+          "That's you.",
+          0.4
+        ],
+        [
+          "dale",
+          "I'm outside. You can see me through the windscreen.",
+          1
+        ],
+        [
+          "tammy",
+          "Turn it off.",
+          0.2
+        ],
+        [
+          "dale",
+          "I'm trying. The button's not—",
+          0.05
+        ]
       ]
     },
     {
       "id": "ep6",
-      "title": "Three Hundred",
+      "title": "06 / Unlabelled",
       "tier": 5,
       "lines": [
-        ["dale", "Three hundred. The hole takes up half the glass now. You can see it from the bathroom. You can see it with your eyes closed."],
-        ["tammy", "It glows. Soft, like a nightlight in a hallway. I've grown fond of it. That's the word I keep using. Fond."],
-        ["dale", "The captain gave us a plaque. Honorary cargo. We hung it over the bed. The bed hums under it, and now the plaque hums too."],
-        ["tammy", "We talked about home last night. Harlan. The porch. Erwin's field with no cows in it. We talked for about a minute."],
-        ["dale", "Then the beds started up, and the hum got into the talking, and the talking stopped, and that was all right."],
-        ["tammy", "This is Dale and Tammy Pruitt, live from the ship. We are enjoying it. We are. Good night, Earth. Leave a light on. Or don't. It finds you either way."]
+        [
+          "tammy",
+          "[quietly] I've got the return pod open. There's a road outside. I can smell rain. I'm leaving this here in case it closes.",
+          0.8
+        ],
+        [
+          "tammy",
+          "Dale's by the truck. He's waving me over.",
+          1.2
+        ],
+        [
+          "tammy",
+          "There's someone in the passenger seat.",
+          0.9
+        ],
+        [
+          "dale",
+          "[quietly] Tammy, stay in the truck.",
+          1.6
+        ],
+        [
+          "tammy",
+          "[whispers] I'm not in the truck.",
+          0.05
+        ]
       ]
     }
   ]

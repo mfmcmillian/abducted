@@ -1,20 +1,12 @@
 import { engine, PointerEvents, TextShape } from '@dcl/sdk/ecs'
-import { getPlayer } from '@dcl/sdk/players'
 
 /**
- * UI language, following the player's choice in the Antrom AFK wearable. The wearable stores it on
- * the AFK profile (Firebase: players/afk_v1_{wallet}.settings.language, one of en/fr/es/zh) and
- * falls back to the KoA profile's selectedLanguage. We read the same documents, unsigned.
- *
- * t(english, ...args) looks the English source text up in ROWS and returns the current column,
- * substituting {0}, {1}... Unknown strings come back unchanged, so English is always safe.
+ * Scene-local UI translations. English is the default; setLanguage selects another
+ * supported language without depending on an external wearable profile.
  */
 
 export type Language = 'en' | 'fr' | 'es' | 'zh'
 const COLUMN: Record<Language, number> = { en: 0, fr: 1, es: 2, zh: 3 }
-const isLanguage = (v: unknown): v is Language => v === 'en' || v === 'fr' || v === 'es' || v === 'zh'
-const KOA_LANGUAGE: Record<string, Language> = { English: 'en', French: 'fr', Spanish: 'es', Chinese: 'zh' }
-const BACKEND_URL = 'https://dcl-firebase-backend.vercel.app'
 
 let current: Language = 'en'
 const listeners: (() => void)[] = []
@@ -64,57 +56,9 @@ function retranslateWorld() {
   }
 }
 
-/**
- * Pick up the player's wallet once the explorer provides it, then read the wearable's setting and
- * keep re-reading it: the wearable has no channel into the scene, so a change made in the ring
- * shows up here on the next poll. Fast for the first minute, then relaxed.
- */
-const POLL_FAST = 3
-const POLL_SLOW = 15
-const FAST_FOR = 60
+/** Kept as the scene initialization hook. No external profile requests are needed. */
+export function initLanguage() {}
 
-export function initLanguage() {
-  let tries = 0
-  let wallet = ''
-  let elapsed = 0
-  let nextPoll = 0
-  let busy = false
-  engine.addSystem(function languageProbe(dt) {
-    if (!wallet) {
-      const id = getPlayer()?.userId
-      if (!id || !/^0x[a-fA-F0-9]{40}$/.test(id)) {
-        if (++tries > 600) engine.removeSystem(languageProbe) // ~10 s at 60 fps: a guest or no identity
-        return
-      }
-      wallet = id.toLowerCase()
-    }
-    elapsed += dt
-    if (busy || elapsed < nextPoll) return
-    nextPoll = elapsed + (elapsed < FAST_FOR ? POLL_FAST : POLL_SLOW)
-    busy = true
-    void load(wallet).finally(() => (busy = false))
-  })
-}
-
-async function load(wallet: string) {
-  try {
-    const afk = await fetch(`${BACKEND_URL}/player/afk_v1_${wallet}`)
-    if (afk.ok) {
-      const doc = (await afk.json()) as { settings?: { language?: unknown } }
-      if (isLanguage(doc?.settings?.language)) return setLanguage(doc.settings.language)
-    }
-    const koa = await fetch(`${BACKEND_URL}/player/${wallet}`)
-    if (koa.ok) {
-      const doc = (await koa.json()) as { selectedLanguage?: unknown }
-      const code = typeof doc?.selectedLanguage === 'string' ? KOA_LANGUAGE[doc.selectedLanguage] : undefined
-      if (code) setLanguage(code)
-    }
-  } catch (e) {
-    console.log('[i18n] language lookup failed', e instanceof Error ? e.message : String(e))
-  }
-}
-
-// [English, Français, Español, 中文]
 const ROWS: ReadonlyArray<readonly [string, string, string, string]> = [
   // --- game HUD ---
   ['PRACTICE', 'ENTRAÎNEMENT', 'PRÁCTICA', '练习'],

@@ -1,0 +1,24 @@
+{
+  "voice": "SAz9YHcvj6GT2YYXdXww",
+  "model": "eleven_v3",
+  "lines": [
+    "Crew induction. Stay inside the marked floor. The recording will identify each station.",
+    "Containment is outside the observation glass. Feed cycles are automatic. Do not approach the glass during a discharge.",
+    "Collection area: Earth. The transfer system is calibrated for cattle. Report any other arrivals to cargo control.",
+    "Enter the pod to reach the pasture. Fly over a cow and hold the beam on it until the transfer completes.",
+    "Collected cattle arrive here. Carry one to the launcher. Keep the passage clear.",
+    "Launch cattle through the observation field. Kudos are credited when containment takes the cargo. Check your display for the next feed cycle.",
+    "The board records completed collection runs. Return to the pod when you are ready.",
+    "Induction complete. Return-channel maintenance remains in progress. Do not reconnect equipment marked out of service."
+  ],
+  "indices": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    11
+  ]
+}

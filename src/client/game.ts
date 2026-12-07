@@ -1,6 +1,7 @@
+import { onboarding, tutorialPractice, tutorialCaught, tutorialAborted, finishTutorialHandoff } from './onboarding'
+import { createPastureVisuals, captureVisual, hidePastureBeam, drawPastureBeam } from './pastureVisuals'
 import {
   AvatarModifierArea,
-  AvatarShape,
   Billboard,
   BillboardMode,
   AvatarModifierType,
@@ -157,16 +158,8 @@ function createLaunchPad() {
 // ---------------------------------------------------------------------------
 // Sky pasture
 
-const BASE_AVATAR = 'urn:decentraland:off-chain:base-avatars'
-/** Antrom AFK Butcher suit (L1) and "Pitchfork on hand". */
-const BUTCHER_SUIT = 'urn:decentraland:matic:collections-v2:0xf676c2e2768f415a10fa1703a5100141084f63b5:0'
-const PITCHFORK = 'urn:decentraland:matic:collections-v2:0x877204ffac50cc2028c97e91a54f93c531d8234b:0'
-const FARMER_NAMES = ['Old Gus', 'Marge', 'Clem', 'Bessie-Ann', 'Pa Hollis', 'Dottie', 'Rufus', 'Earl']
-const ANGRY = ['fistpump', 'handsair', 'headexplode', 'shrug', 'dontsee', 'fistpump']
-const farmers: { avatar: Entity; next: number; emote: number }[] = []
-
 /**
- * Dress the pasture: angry farmers with pitchforks along the fence, a graveyard corner,
+ * Dress the pasture: a graveyard corner,
  * pumpkin patches, hay bales and a few lanterns. Pure set dressing, no colliders, so it
  * never gets in the way of the saucer or the beam.
  */
@@ -234,57 +227,21 @@ function createArenaDressing() {
   lantern(0, HALF + 7)
   lantern(-HALF - 4, 0)
 
-  // Angry farmers along the fence, shaking pitchforks at the sky.
-  for (let i = 0; i < FARMER_NAMES.length; i++) {
-    const side = i % 4
-    const along = ((i >> 2) === 0 ? -1 : 1) * (HALF * 0.45) + ((i * 37) % 7) - 3
-    const out = HALF + 2.2 + (i % 3) * 0.6
-    const dx = side === 0 ? along : side === 1 ? out : side === 2 ? along : -out
-    const dz = side === 0 ? out : side === 1 ? along : side === 2 ? -out : along
-    const avatar = engine.addEntity()
-    Transform.create(avatar, { parent: ROOT,
-      position: Vector3.create(ARENA_CENTER.x + dx, ARENA_Y, ARENA_CENTER.z + dz),
-      rotation: Quaternion.fromEulerDegrees(0, (Math.atan2(-dx, -dz) * 180) / Math.PI, 0)
-    })
-    AvatarShape.create(avatar, {
-      id: `farmer-${i}`,
-      name: FARMER_NAMES[i],
-      bodyShape: `${BASE_AVATAR}:${i % 3 === 1 ? 'BaseFemale' : 'BaseMale'}`,
-      wearables: [BUTCHER_SUIT, PITCHFORK, `${BASE_AVATAR}:eyes_00`, `${BASE_AVATAR}:eyebrows_00`, `${BASE_AVATAR}:mouth_00`],
-      emotes: [],
-      skinColor: { r: 0.85, g: 0.65, b: 0.5 },
-      hairColor: { r: 0.3, g: 0.2, b: 0.1 },
-      eyeColor: { r: 0.3, g: 0.2, b: 0.1 },
-      expressionTriggerId: ANGRY[i % ANGRY.length],
-      expressionTriggerTimestamp: Date.now()
-    })
-    farmers.push({ avatar, next: 3 + i * 0.9, emote: i })
-  }
-  engine.addSystem((dt) => {
-    for (const f of farmers) {
-      f.next -= dt
-      if (f.next > 0) continue
-      f.emote = (f.emote + 1) % ANGRY.length
-      f.next = 5 + Math.random() * 4
-      const shape = AvatarShape.getMutable(f.avatar)
-      shape.expressionTriggerId = ANGRY[f.emote]
-      shape.expressionTriggerTimestamp = Date.now()
-    }
-  })
 }
 
 function createArena() {
+  createPastureVisuals()
   const pasture = engine.addEntity()
   Transform.create(pasture, { parent: ROOT, position: Vector3.clone(ARENA_CENTER), rotation: Quaternion.fromEulerDegrees(90, 0, 0), scale: Vector3.create(ARENA_SIZE, ARENA_SIZE, 1) })
   MeshRenderer.setPlane(pasture)
-  Material.setPbrMaterial(pasture, { albedoColor: Color4.create(0.07, 0.14, 0.07, 1), emissiveColor: Color3.create(0.02, 0.05, 0.02), emissiveIntensity: 1, roughness: 1 })
+  Material.setPbrMaterial(pasture, { texture: Material.Texture.Common({ src: 'images/pasture-grass.png', wrapMode: TextureWrapMode.TWM_REPEAT, tiling: { x: 20, y: 20 } }), albedoColor: Color4.create(0.4, 0.5, 0.45, 1), emissiveColor: Color3.create(0.02, 0.05, 0.02), emissiveIntensity: 1, roughness: 1 })
 
   // The playable field: brighter grass, glowing fence line, and invisible walls so the
   // saucer slides along the edge instead of leaving.
   const field = engine.addEntity()
   Transform.create(field, { parent: ROOT, position: Vector3.create(ARENA_CENTER.x, ARENA_Y + 0.02, ARENA_CENTER.z), rotation: Quaternion.fromEulerDegrees(90, 0, 0), scale: Vector3.create(GAME.fieldSize, GAME.fieldSize, 1) })
   MeshRenderer.setPlane(field)
-  Material.setPbrMaterial(field, { albedoColor: Color4.create(0.1, 0.2, 0.09, 1), emissiveColor: Color3.create(0.03, 0.08, 0.03), emissiveIntensity: 1, roughness: 1 })
+  Material.setPbrMaterial(field, { texture: Material.Texture.Common({ src: 'images/pasture-grass.png', wrapMode: TextureWrapMode.TWM_REPEAT, tiling: { x: 10, y: 10 } }), albedoColor: Color4.create(0.65, 0.75, 0.65, 1), emissiveColor: Color3.create(0.018, 0.035, 0.027), emissiveIntensity: 1, roughness: 1 })
   for (let i = 0; i < 4; i++) {
     const along = i < 2
     const sign = i % 2 === 0 ? -1 : 1
@@ -302,18 +259,6 @@ function createArena() {
     })
     MeshCollider.setBox(wall, ColliderLayer.CL_PHYSICS)
   }
-  for (let i = 0; i < 5; i++) {
-    const a = (i / 5) * Math.PI * 2 + 0.4
-    const ring = engine.addEntity()
-    Transform.create(ring, { parent: ROOT,
-      position: Vector3.create(ARENA_CENTER.x + Math.sin(a) * 14, ARENA_Y + 0.04, ARENA_CENTER.z + Math.cos(a) * 14),
-      rotation: Quaternion.fromEulerDegrees(90, 0, 0),
-      scale: Vector3.create(6, 6, 1)
-    })
-    MeshRenderer.setPlane(ring)
-    Material.setPbrMaterial(ring, { albedoColor: Color4.create(0.13, 0.18, 0.08, 1), emissiveColor: Color3.create(0.08, 0.14, 0.05), emissiveIntensity: 1 })
-  }
-
   // Invisible deck the player (saucer) hovers on.
   const deck = engine.addEntity()
   Transform.create(deck, { parent: ROOT, position: Vector3.create(ARENA_CENTER.x, FLY_Y - 0.1, ARENA_CENTER.z), scale: Vector3.create(ARENA_SIZE, 0.2, ARENA_SIZE) })
@@ -323,13 +268,13 @@ function createArena() {
   const mods = engine.addEntity()
   // Covers the whole pasture volume, from below the grass to well above flying height, so
   // other players are hidden whether they are flying, landing or standing on the field.
-  Transform.create(mods, { parent: ROOT, position: Vector3.create(ARENA_CENTER.x, ARENA_Y + 14, ARENA_CENTER.z) })
+  Transform.create(mods, { position: sceneToWorld(Vector3.create(ARENA_CENTER.x, ARENA_Y + 14, ARENA_CENTER.z)) })
   AvatarModifierArea.create(mods, {
-    area: Vector3.create(ARENA_SIZE + 4, 44, ARENA_SIZE + 4),
-    modifiers: [AvatarModifierType.AMT_HIDE_AVATARS, AvatarModifierType.AMT_DISABLE_PASSPORTS],
+    area: Vector3.create(190, 60, 190),
+    modifiers: [AvatarModifierType.AMT_HIDE_AVATARS, AvatarModifierType.AMT_HIDE_NAMETAGS, AvatarModifierType.AMT_DISABLE_PASSPORTS],
     excludeIds: []
   })
-  CameraModeArea.create(mods, { area: Vector3.create(ARENA_SIZE + 4, 44, ARENA_SIZE + 4), mode: CameraType.CT_FIRST_PERSON })
+  CameraModeArea.create(mods, { area: Vector3.create(190, 60, 190), mode: CameraType.CT_FIRST_PERSON })
 
   const moon = engine.addEntity()
   Transform.create(moon, { parent: ROOT, position: Vector3.create(ARENA_CENTER.x, ARENA_Y + 30, ARENA_CENTER.z) })
@@ -339,13 +284,21 @@ function createArena() {
   Transform.create(playerUfo, { parent: ROOT, position: Vector3.create(ARENA_CENTER.x, FLY_Y, ARENA_CENTER.z), scale: Vector3.create(1.6, 1.6, 1.6) })
   GltfContainer.create(playerUfo, { src: 'models/ufo.glb', visibleMeshesCollisionMask: ColliderLayer.CL_NONE, invisibleMeshesCollisionMask: ColliderLayer.CL_NONE })
   VisibilityComponent.create(playerUfo, { visible: false })
+  const collector = engine.addEntity()
+  Transform.create(collector, { parent: playerUfo, position: Vector3.create(0,0.015,0), scale: Vector3.create(0.7,1,0.7) })
+  GltfContainer.create(collector, { src: 'models/beam-ring.glb', visibleMeshesCollisionMask: ColliderLayer.CL_NONE, invisibleMeshesCollisionMask: ColliderLayer.CL_NONE })
+  GltfNodeModifiers.create(collector, { modifiers: [{ path: 'Ring', material: { material: { $case: 'pbr', pbr: {
+    texture: Material.Texture.Common({ src: 'images/pasture-metal.png', wrapMode: TextureWrapMode.TWM_REPEAT }),
+    albedoColor: Color4.White(), metallic:0.75, roughness:0.4
+  } } } }] })
 
   playerBeam = engine.addEntity()
   Transform.create(playerBeam, { parent: ROOT, position: Vector3.create(ARENA_CENTER.x, ARENA_Y + BEAM_H / 2, ARENA_CENTER.z), scale: Vector3.Zero() })
   // (radiusBottom, radiusTop): wide where it meets the grass, narrow up at the saucer
   MeshRenderer.setCylinder(playerBeam, GAME.beamRadius, 0.6)
   Material.setPbrMaterial(playerBeam, {
-    albedoColor: Color4.create(0.4, 1, 0.7, 0.3),
+    texture: Material.Texture.Common({ src: 'images/pasture-energy.png', wrapMode: TextureWrapMode.TWM_REPEAT }),
+    albedoColor: Color4.create(0.3, 0.85, 1, 0.14),
     emissiveColor: Color3.create(0.4, 1, 0.7),
     emissiveIntensity: 1.5,
     transparencyMode: MaterialTransparencyMode.MTM_ALPHA_BLEND,
@@ -625,6 +578,7 @@ function updateBeam(dt: number, scoring: boolean): boolean {
       beam.locked = true
       locked = true
       best.state = 'lifting'
+      captureVisual(best.x, best.z)
       best.lift = 0
       best.exposure = 0
       moo(Vector3.create(best.x, ARENA_Y + 1, best.z), 1)
@@ -663,8 +617,14 @@ function drawBeam(aim: { x: number; z: number }) {
   const frozen = beam.state === 'charging' || beam.state === 'active'
   const x = frozen ? beam.x : aim.x
   const z = frozen ? beam.z : aim.z
+  // The saucer origin is the hull bottom, aligned exactly to the top of the beam.
+  const ship = Transform.getMutable(playerUfo)
+  ship.position = Vector3.create(x, BEAM_TOP, z)
+  ship.rotation = Quaternion.fromEulerDegrees(0, phaseTime * 25, 0)
+  drawPastureBeam(x, z, phaseTime, beam.state, GAME.beamRadius)
   const bt = Transform.getMutable(playerBeam)
   bt.position = Vector3.create(beam.x, ARENA_Y + BEAM_H / 2, beam.z)
+  bt.rotation = Quaternion.fromEulerDegrees(0, phaseTime * 24, 0)
   if (beam.state === 'charging') {
     const k = beam.time / GAME.chargeSeconds
     bt.scale = Vector3.create(0.15 + k * 0.5, BEAM_H, 0.15 + k * 0.5)
@@ -725,12 +685,14 @@ function setInputLocked(locked: boolean) {
 }
 
 function showArenaProps(visible: boolean) {
+  if (!visible) hidePastureBeam()
   VisibilityComponent.createOrReplace(playerUfo, { visible })
   VisibilityComponent.createOrReplace(aimMarker, { visible })
   LightSource.getMutable(playerLight).active = visible
 }
 
 function beginPractice(px: number, pz: number) {
+  tutorialPractice()
   phase = 'practice'
   phaseTime = 0
   hud.mode = 'practice'
@@ -752,6 +714,7 @@ function beginPractice(px: number, pz: number) {
 }
 
 function beginCountdown(px: number, pz: number) {
+  finishTutorialHandoff()
   runId++
   console.log(`[Cows] run ${runId} starting (ruleset ${RULESET})`)
   run.score = 0
@@ -811,6 +774,8 @@ function showResults() {
           : t('{0} cows beamed into the CARGO BAY. Carry them to the COW LAUNCHER for kudos.', run.cows)
         : t('no cows caught: nothing for the cargo bay this time')
   }
+  hidePastureBeam()
+  VisibilityComponent.createOrReplace(playerUfo, { visible: false })
   hud.mode = 'results'
   hud.countdown = ''
   Transform.getMutable(playerBeam).scale = Vector3.Zero()
@@ -839,6 +804,7 @@ function scoreMessage() {
 }
 
 function returnToDome(message: string) {
+  tutorialAborted()
   hud.mode = 'hidden'
   hud.countdown = ''
   hud.edge = false
@@ -883,7 +849,7 @@ function gameSystem(dt: number) {
   if (phase === 'arriving') {
     // The explorer takes a moment to apply movePlayerTo; nothing starts until we are up there.
     if (player.position.y - FLOOR_Y > ARENA_Y + 2) {
-      if (practiced) beginCountdown(px, pz)
+      if ((practiced || onboarding.completed || onboarding.stage === 'cargo' || onboarding.stage === 'launch') && onboarding.stage !== 'pod') beginCountdown(px, pz)
       else beginPractice(px, pz)
     } else if (phaseTime > 8) {
       returnToDome(t('The transfer failed. Step into the pod again.'))
@@ -899,10 +865,6 @@ function gameSystem(dt: number) {
     return
   }
 
-  // Saucer under your feet; in first person you see its rim when you look down.
-  const ut = Transform.getMutable(playerUfo)
-  ut.position = Vector3.lerp(ut.position, Vector3.create(px, player.position.y - FLOOR_Y - 2.2, pz), Math.min(1, dt * 12))
-  ut.rotation = Quaternion.fromEulerDegrees(0, phaseTime * 60, 0)
   hud.edge = Math.abs(px - ARENA_CENTER.x) > HALF - 3 || Math.abs(pz - ARENA_CENTER.z) > HALF - 3
 
   const aim = aimPoint(px, pz)
@@ -910,6 +872,8 @@ function gameSystem(dt: number) {
     inputSystem.isTriggered(InputAction.IA_POINTER, PointerEventType.PET_DOWN) || inputSystem.isTriggered(InputAction.IA_PRIMARY, PointerEventType.PET_DOWN)
 
   if (phase === 'practice') {
+    const practiceCow = cows.find(c => c.enabled && c.state !== 'gone')
+    hud.practiceHint = hud.practiceDone ? 'Good catch. Returning to the cargo bay...' : beam.state === 'charging' || beam.state === 'active' ? 'Keep the cow inside the beam until it lifts.' : practiceCow && dist2(aim.x, aim.z, practiceCow.x, practiceCow.z) <= GAME.beamRadius ** 2 ? 'Cow in the target. Click or press E to drop the beam.' : 'Move with WASD. Look down and aim the ring at the cow.'
     if (!hud.practiceDone && pressed && beam.state === 'ready') activateBeam(aim.x, aim.z, false)
     if (!hud.practiceDone && inputSystem.isTriggered(InputAction.IA_SECONDARY, PointerEventType.PET_DOWN)) {
       hud.onSkip()
@@ -919,7 +883,13 @@ function gameSystem(dt: number) {
       hud.practiceDone = true
       phaseTime = 0
     }
-    if (hud.practiceDone && phaseTime > 1.6) beginCountdown(px, pz)
+    if (hud.practiceDone && phaseTime > GAME.liftSeconds + 0.5) {
+      practiced = true
+      tutorialCaught()
+      room.send('tutorialCatch', { v: 1 })
+      returnToDome('Good catch. Next, pick up a cow in the cargo bay. Get close and press E.')
+      return
+    }
   } else if (phase === 'countdown') {
     const left = GAME.countdownSeconds - phaseTime
     if (left > 0) hud.countdown = `${Math.ceil(left)}`
@@ -1069,6 +1039,7 @@ function createLeaderboard() {
 export function createCowGame() {
   hud.onSkip = () => {
     if (phase !== 'practice') return
+    onboarding.stage = onboarding.completed ? 'done' : 'cargo'
     const player = Transform.getOrNull(engine.PlayerEntity)
     beginCountdown(player?.position.x ?? ARENA_CENTER.x, player?.position.z ?? ARENA_CENTER.z)
   }

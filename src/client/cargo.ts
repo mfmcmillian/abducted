@@ -1,3 +1,7 @@
+import { getRealm } from '~system/Runtime'
+import { firstLaunch } from './firstLaunch'
+import { completeOnboarding, tutorialCarrying, onboarding, syncTutorial } from './onboarding'
+import { startClassification } from './classification'
 import {
   AvatarAnchorPointType,
   AvatarAttach,
@@ -9,6 +13,9 @@ import {
   Font,
   GltfContainer,
   InputAction,
+  inputSystem,
+  PointerEventType,
+  MainCamera,
   LightSource,
   Material,
   MaterialTransparencyMode,
@@ -25,7 +32,7 @@ import { KUDOS } from '../shared/gameConfig'
 import { getPlayer } from '@dcl/sdk/players'
 import { room } from '../shared/messages'
 import { attachLoop, moo, playAt, playGlobal, SFX } from './sfx'
-import { kudosHud, toast } from './ui'
+import { hud, zoomUi, kudosHud, pickupHud, toast } from './ui'
 import { burstExplosion, PALETTES, puffTrail } from './fx'
 import { ROOT, toScene } from './root'
 import { t } from './i18n'
@@ -34,7 +41,7 @@ import { createLaunchPortal, openPortal, portalOpen } from './portal'
 /**
  * The kudos loop, dome side.
  *
- * Cows caught in the pasture wait in the CARGO BAY. Click one to carry it (it rides above
+ * Cows caught in the pasture wait in the CARGO BAY. Walk near one and press E to carry it (it rides above
  * your head), walk it to the COW LAUNCHER and click to fire it out through the observation
  * deck. Launched cows float in the star ring where everyone can see them; every couple of
  * minutes the BLACK HOLE sweeps through and swallows the lot, and the server pays the owners
@@ -173,7 +180,6 @@ function createCargoBay() {
     cowModel(entity, true)
     const cow: PenCow = { entity, home, heading: rand(0, 360), timer: rand(2, 6), shown: true }
     pen.push(cow)
-    pointerEventsSystem.onPointerDown({ entity, opts: { button: InputAction.IA_PRIMARY, hoverText: t('Pick up cow'), maxDistance: 9 } }, () => pickUp(cow))
     hideEntity(entity)
     cow.shown = false
   }
@@ -199,8 +205,8 @@ function refreshPen() {
     : visible === 0
       ? t('empty: play the cow game to catch more cows\n(the saucer waits on the launch pad)')
       : visible === 1
-        ? t('1 cow waiting{1}\nclick it to carry it to the launcher', 1, extra > 0 ? t(' ({0} more in the hold)', extra) : '')
-        : t('{0} cows waiting{1}\nclick one to carry it to the launcher', visible, extra > 0 ? t(' ({0} more in the hold)', extra) : '')
+        ? t('1 cow waiting{1}\nwalk near a cow and press E to pick it up', 1, extra > 0 ? t(' ({0} more in the hold)', extra) : '')
+        : t('{0} cows waiting{1}\nwalk near a cow and press E to pick it up', visible, extra > 0 ? t(' ({0} more in the hold)', extra) : '')
   TextShape.getMutable(penLabel).text = text
 }
 
@@ -244,7 +250,7 @@ function takeCarried() {
   state.carrying = true
   held = cowInHand()
   pushHud()
-  toast(t('Got one. Walk it to the COW LAUNCHER by the windows and click the barrel.'), 6)
+  toast(t('Got one. Walk it to the COW LAUNCHER by the windows and press E on the loading basket.'), 6)
 }
 
 function dropCarried() {
@@ -275,6 +281,7 @@ function onPenState(data: { cows: number; carriers: string[] }) {
     remoteCarriers.delete(address)
   }
   refreshPen()
+  if (!loadingOurs) tutorialCarrying(state.carrying)
   pushHud()
 }
 
@@ -398,11 +405,11 @@ function createLauncher() {
 
   const mountRoot = engine.addEntity()
   Transform.create(mountRoot, { parent: ROOT, position: deck, rotation: facing })
-  const mount = fitted(mountRoot, 'models/cannon-mount.glb', MOUNT_FIT, true)
+  fitted(mountRoot, 'models/cannon-mount.glb', MOUNT_FIT, false)
 
   barrelRoot = engine.addEntity()
   Transform.create(barrelRoot, { parent: ROOT, position: pivot })
-  const barrel = fitted(barrelRoot, 'models/cannon-barrel.glb', BARREL_FIT, true)
+  fitted(barrelRoot, 'models/cannon-barrel.glb', BARREL_FIT, false)
   aimBarrel(dirAtTilt(REST_TILT))
 
   const hopperRoot = engine.addEntity()
@@ -460,7 +467,7 @@ function createLauncher() {
     textAlign: TextAlignMode.TAM_MIDDLE_CENTER
   })
 
-  for (const target of [barrel, hopper, mount]) {
+  for (const target of [hopper]) {
     pointerEventsSystem.onPointerDown({ entity: target, opts: { button: InputAction.IA_PRIMARY, hoverText: t('Load cow'), maxDistance: 12 } }, onLaunchClick)
   }
   createLaunchPortal()
@@ -627,12 +634,17 @@ function makeFloating(data: { id: number; owner: string; rho: number; phi: numbe
   return cow
 }
 
-function onCowLaunched(data: { id: number; owner: string; rho: number; phi: number; y: number }) {
+function onCowLaunched(data: { tutorial: boolean; kudos: number; classification: number; id: number; owner: string; rho: number; phi: number; y: number }) {
   if (floating.has(data.id)) return
   if (!portalOpen()) openPortal(portalPoint(launchDir), launchDir, 1.4) // someone else fired: show their portal too
+  if (data.tutorial) {
+    firstLaunch(Vector3.clone(muzzle), polar(data.rho, data.phi, data.y), data.owner.toLowerCase() === (getPlayer()?.userId || '').toLowerCase(), data.kudos)
+    return
+  }
   const cow = makeFloating(data)
   Transform.getMutable(cow.entity).position = Vector3.clone(muzzle)
   flights.push({ cow, t: 0, from: Vector3.clone(muzzle), dir: Vector3.clone(launchDir) })
+  if (data.classification >= 0) startClassification(cow.entity, data.classification)
 }
 
 // ---- black hole --------------------------------------------------------------------------
@@ -778,7 +790,9 @@ function system(dt: number) {
     while (h.queue.length && h.queue[0].at <= h.t) {
       const { id } = h.queue.shift()!
       const cow = floating.get(id)
-      if (cow && !inFlight.has(id)) {
+      if (cow) {
+        const flight = flights.findIndex((f) => f.cow.id === id)
+        if (flight >= 0) flights.splice(flight, 1)
         sucking.push({ cow, t: 0, start: Vector3.clone(Transform.get(cow.entity).position), angle: rand(0, TAU) })
         moo(Transform.get(cow.entity).position, 0.9)
       }
@@ -853,12 +867,47 @@ export function refreshCargo() {
   room.send('cargoGet', { v: 1 })
 }
 
+function createNearbyPickup() {
+  engine.addSystem(() => {
+    pickupHud.text = ''
+    if (!state.synced || state.carrying || hud.mode !== 'hidden' || zoomUi.active || MainCamera.getOrNull(engine.CameraEntity)?.virtualCameraEntity) return
+    const player = Transform.getOrNull(engine.PlayerEntity)
+    if (!player) return
+    const position = toScene(player.position)
+    let nearest: PenCow | undefined
+    let distance = 9 * 9 // Preserve the original pickup reach; aiming is no longer required.
+    for (const cow of pen) {
+      if (!cow.shown) continue
+      const target = Transform.get(cow.entity).position
+      const d = Vector3.distanceSquared(target, position)
+      if (d <= distance) { distance = d; nearest = cow }
+    }
+    if (!nearest) return
+    pickupHud.text = pickupPending > 0 ? t('Picking up...') : t('E · PICK UP COW')
+    if (pickupPending <= 0 && inputSystem.isTriggered(InputAction.IA_PRIMARY, PointerEventType.PET_DOWN)) pickUp(nearest)
+  })
+}
+
 export function createCargoLoop() {
+  // Visual replay only in local preview. Never sends reward or tutorial messages.
+  let preview = false
+  void getRealm({}).then((r) => { preview = r.realmInfo?.isPreview === true }).catch(() => {})
+  engine.addSystem(() => {
+    if (!preview || zoomUi.active || hud.mode !== 'hidden' || MainCamera.getOrNull(engine.CameraEntity)?.virtualCameraEntity) return
+    const player = Transform.getOrNull(engine.PlayerEntity)
+    if (!player || Vector3.distance(toScene(player.position), Vector3.create(LAUNCHER.x, 1, LAUNCHER.z)) > 7) return
+    if (inputSystem.isTriggered(InputAction.IA_SECONDARY, PointerEventType.PET_DOWN)) {
+      firstLaunch(Vector3.clone(muzzle), polar(R + 10, 0, 12), true, 0, true)
+    }
+  })
   createCargoBay()
   createLauncher()
+  createNearbyPickup()
   engine.addSystem(system)
 
   room.onMessage('cargoState', (data) => {
+    syncTutorial(data.tutorialComplete, data.tutorialCowGranted)
+    if (!(seq && !seq.remote)) tutorialCarrying(state.carrying)
     state.cargo = data.cargo
     state.kudos = data.kudos
     state.launched = data.launched
@@ -871,9 +920,14 @@ export function createCargoLoop() {
   room.onMessage('cowsFloating', (data) => {
     for (const c of data.cows) if (!floating.has(c.id)) makeFloating(c)
   })
-  room.onMessage('penState', (data) => onPenState({ cows: data.cows, carriers: [...data.carriers] }))
+  room.onMessage('penState', (data) => {
+    onPenState({ cows: data.cows, carriers: [...data.carriers] })
+  })
   room.onMessage('cowLoading', (data) => onCowLoading(data))
-  room.onMessage('cowLaunched', (data) => onCowLaunched(data))
+  room.onMessage('cowLaunched', (data) => {
+    if (!data.tutorial && data.owner.toLowerCase() === (getPlayer()?.userId || '').toLowerCase()) completeOnboarding()
+    onCowLaunched(data)
+  })
   room.onMessage('blackHole', (data) => {
     if (hole) {
       // a second pass while one is running (overflow): just take the cows
@@ -891,10 +945,11 @@ export function createCargoLoop() {
   // after that the server pushes after every round, launch and black hole.
   let nextAsk = 2
   engine.addSystem((dt) => {
-    if (state.synced) return
+    if (state.synced && !onboarding.pendingCow) return
     nextAsk -= dt
     if (nextAsk > 0) return
     nextAsk = 5
+    if (onboarding.pendingCow) room.send('tutorialCatch', { v: 1 })
     refreshCargo()
   })
 }

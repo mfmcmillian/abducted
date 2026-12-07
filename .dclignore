@@ -25,3 +25,6 @@ cursorignore
 .github
 agent
 skills-lock.json
+
+sounds/auditions
+models/**/*.task.json

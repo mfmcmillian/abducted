@@ -1,6 +1,6 @@
 import { AudioSource, engine, Entity, InputAction, InputModifier, inputSystem, MainCamera, PointerEventType, Transform, VirtualCamera } from '@dcl/sdk/ecs'
 import { Quaternion, Vector3 } from '@dcl/sdk/math'
-import { CARGO_BAY, CENTER, FORMATION, LAUNCH_PAD, LAUNCHER, LEADERBOARD, SPAWN } from '../layout'
+import { CARGO_BAY, CENTER, LAUNCH_PAD, LAUNCHER, LEADERBOARD, SPAWN } from '../layout'
 import { ROOT } from './root'
 import { t } from './i18n'
 import { earthPosition } from './space'
@@ -40,29 +40,21 @@ function buildStops(): Stop[] {
   const earth = earthPosition()
   return [
     stop({ cam: Vector3.create(COW.x - 4.5, 2.4, COW.z - 3.5), look: Vector3.create(COW.x, 1.5, COW.z) }, Vector3.create(1.2, 0.2, 0.6), 0,
-      '"Moo. ...Apologies, wrong channel. This is the ship. You clicked the cow. Everyone clicks the cow. Very well: the tour."', 9.3),
+      "Crew induction. Stay inside the marked floor. The recording will identify each station.", 5.92),
     stop({ cam: Vector3.create(CENTER.x + 8, 9, CENTER.z + 10), look: Vector3.create(CENTER.x - 4, 2, CENTER.z - 14) }, Vector3.create(-6, 1, 0), 1,
-      '"This ship runs on a black hole. It will eat anything, but it only purrs on organic matter: carbon, water, a little grass. Feed it rocks and it sulks, and the lights go out. Ours was starting to sulk."', 16.3),
+      "Containment is outside the observation glass. Feed cycles are automatic. Do not approach the glass during a discharge.", 7.76),
     stop({ cam: Vector3.create(CENTER.x, 5, CENTER.z), look: Vector3.create(earth.x, earth.y, earth.z) }, Vector3.create(0, 1.5, 0), 2,
-      '"So we went shopping. Third planet from that star, the blue one. Earth. Over a billion cows. Dense, docile, mostly water, and nobody counts them."', 10.6),
+      "Collection area: Earth. The transfer system is calibrated for cattle. Report any other arrivals to cargo control.", 7.60),
     stop(wall(LAUNCH_PAD, 15, 5, 4.5, 3), Vector3.create(-3, 1, 0), 3,
-      '"The transfer pod. Step inside and we drop you in a saucer over the pastures. Beam up as many cows as you can before the farmers notice. Yes, the pod is large. We had a budget."', 10.9),
+      "Enter the pod to reach the pasture. Fly over a cow and hold the beam on it until the transfer completes.", 5.84),
     stop(wall(CARGO_BAY, 11, 4, 1.2, 2), Vector3.create(-2.5, 0.3, 0), 4,
-      '"Everything you beam up lands here, in the cargo bay. Pick one up — they do not mind — and carry it to the launcher."', 6.3),
+      "Collected cattle arrive here. Carry one to the launcher. Keep the passage clear.", 5.28),
     stop(wall(LAUNCHER, 12, 4.5, 3, -3), Vector3.create(2, 2, 0), 5,
-      '"The launcher. It feeds the black hole out past the glass. Every cow you throw in earns kudos. Kudos is a currency. It buys nothing. We are very proud of it."', 10.3),
+      "Launch cattle through the observation field. Kudos are credited when containment takes the cargo. Check your display for the next feed cycle.", 8.48),
     stop(wall(LEADERBOARD, 12, 5, 5), Vector3.create(1.5, 0.5, 0), 6,
-      '"Your catches go on the board. The finest abductors in the fleet. Most of them are you."', 4.7),
-    stop(wall(FORMATION.NE, 15, 5, 4.5, -3), Vector3.create(3, 0.5, 0), 7,
-      '"Now, the mistake. On the fourth pass the beam took a couple: two humans, from a pickup truck, mid-argument. Protocol says return them. Oddly enough... they did not want to go. They danced. We recorded it. You may own the dance."', 15.4),
-    stop(wall(FORMATION.SE, 15, 5, 4.5, 3), Vector3.create(-3, 0.5, 0), 8,
-      '"They also asked for suits like ours. We said no. They made their own. They are, honestly, better than ours."', 6.5),
-    stop(wall(FORMATION.SW, 14, 5, 5, -3), Vector3.create(3, 0.5, 0), 9,
-      '"A gift from friends in another world: the Guildstone ring. Free to claim. Take one. It is not organic. We checked."', 7.4),
-    stop(wall(FORMATION.NW, 14, 5, 4.5, 3), Vector3.create(-3, 0.5, 0), 10,
-      '"That portal leads to the dungeons. Different ship. Different problems."', 4.2),
+      "The board records completed collection runs. Return to the pod when you are ready.", 5.04),
     stop({ cam: Vector3.create(COW.x - 5, 2.6, COW.z - 2), look: Vector3.create(COW.x, 1.5, COW.z) }, Vector3.create(1.5, 0, 1), 11,
-      '"That is the tour. The pod is waiting. Bring us cows. And if you meet the couple... they are the ones enjoying it."', 6.7)
+      "Induction complete. Return-channel maintenance remains in progress. Do not reconnect equipment marked out of service.", 6.96)
   ]
 }
 

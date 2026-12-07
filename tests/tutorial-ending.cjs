@@ -1,0 +1,10 @@
+const fs=require('fs'),vm=require('vm'),assert=require('node:assert/strict'),ts=require('typescript');
+const ui=fs.readFileSync('src/client/ui.tsx','utf8');const a=ui.indexOf('function Toast()'),b=ui.indexOf('function formatTime',a);
+const ending={active:true};const ctx={tutorialEnding:ending,TUTORIAL_ENDING_TEXT:'TRAINING COMPLETE\nCatch, carry, launch. The black hole consumes cows to award kudos.\nFollow the yellow lights to the pod for a timed run.',hud:{mode:'hidden'},zoomUi:{active:false},toastText:'Last one! More free cows arrived.',toastUntil:0,now:1000,hudLayout:()=>({canvas:{w:1280,left:0,right:0,bottom:0}}),Color4:{create:()=>({}),White:()=>({})},UiEntity:'UiEntity',Label:'Label',ReactEcs:{createElement:(type,props,...children)=>({type,props,children})}};
+vm.runInNewContext(ts.transpileModule(ui.slice(a,b),{compilerOptions:{jsx:ts.JsxEmit.React,jsxFactory:'ReactEcs.createElement'}}).outputText,ctx);
+const labels=node=>!node?[]:[...(node.type==='Label'?[node.props.value]:[]),...node.children.flatMap(labels)];
+assert.ok(labels(ctx.Toast()).some(t=>t.includes('TRAINING COMPLETE')&&t.includes('pod for a timed run')),'completion reaches rendered Label despite later cargo toast');
+ctx.now=100000;assert.ok(labels(ctx.Toast()).some(t=>t.includes('TRAINING COMPLETE')),'completion does not time out');
+ctx.hudLayout=()=>({canvas:{w:480,left:0,right:0,bottom:0}});assert.ok(labels(ctx.Toast()).length,'small canvas still renders');
+ending.active=false;assert.equal(ctx.Toast(),null,'cleared completion does not leave stale banner');
+console.log('PASS: actual Toast render outputs completion after competing notifications, persists, renders on small canvas, and clears');

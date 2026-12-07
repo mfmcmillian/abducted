@@ -1,0 +1,16 @@
+const fs=require('fs'),vm=require('vm'),assert=require('node:assert/strict'),ts=require('typescript');
+const transpile=s=>ts.transpileModule(s,{compilerOptions:{module:ts.ModuleKind.CommonJS}}).outputText;
+const ending={active:false};
+const messages=[];const box={exports:{},require:id=>id==='./tutorialEnding'?{tutorialEnding:ending}:id==='./ui'?{toast:text=>messages.push(text)}:{}};
+vm.runInNewContext(transpile(fs.readFileSync('src/client/onboarding.ts','utf8')),box);
+const o=box.exports;
+assert.equal(o.onboarding.stage,'start');o.startOnboarding();assert.equal(o.onboarding.stage,'pod');o.tutorialPractice();assert.equal(o.onboarding.stage,'catch');o.tutorialCaught();assert.equal(o.onboarding.stage,'cargo');o.tutorialCarrying(true);assert.equal(o.onboarding.stage,'launch');o.tutorialCarrying(false);assert.equal(o.onboarding.stage,'cargo');o.tutorialCarrying(true);o.completeOnboarding();assert.equal(o.onboarding.stage,'timed');assert.equal(ending.active,true);o.completeOnboarding();assert.equal(ending.active,true,'duplicate confirmation preserves ending');o.finishTutorialHandoff();assert.equal(ending.active,false);assert.equal(o.onboarding.stage,'done');assert.equal(o.onboarding.completed,true);assert.equal(o.onboarding.carrying,false,'confirmed launch clears carried-cow help state');o.startOnboarding();o.tutorialPractice();assert.equal(o.onboarding.stage,'catch','completed players can ask for help again');
+o.tutorialAborted();assert.equal(o.onboarding.stage,'pod','leaving practice restores pod guidance');
+o.onboarding.stage='start';o.onboarding.completed=false;o.syncTutorial(false,true);assert.equal(o.onboarding.stage,'cargo','reconnect resumes after practice');
+o.tutorialCarrying(true);assert.equal(o.onboarding.stage,'launch');o.startOnboarding();assert.equal(o.onboarding.stage,'launch','help while carrying points to launcher');
+o.tutorialCarrying(false);o.onboarding.stage='done';o.startOnboarding();o.syncTutorial(true,true);assert.equal(o.onboarding.stage,'pod','late saved completion cannot cancel help replay');
+o.tutorialPractice();o.tutorialCaught();assert.equal(o.onboarding.pendingCow,true);o.syncTutorial(false,false);assert.equal(o.onboarding.pendingCow,true,'retry survives stale response');o.syncTutorial(false,true);assert.equal(o.onboarding.pendingCow,false,'ack stops retry');
+const source=fs.readFileSync('src/server/kudosServer.ts','utf8');const start=source.indexOf('const tutorialPending ='),end=source.indexOf('let raidIn =',start);
+const w={};const server={herd:0,wallet:async()=>w,saveWallet:async()=>{},saveHerd:async()=>{},sendPen:()=>{},sendState:()=>{}};
+vm.runInNewContext(transpile(source.slice(start,end)),server);
+(async()=>{await Promise.all([server.grantTutorialCow('one'),server.grantTutorialCow('one')]);assert.equal(server.herd,1);await server.grantTutorialCow('one');assert.equal(server.herd,1);assert.equal(w.tutorialCowGranted,true);console.log('PASS: guided stages, completion, help replay and duplicate/concurrent training-cow requests');})().catch(e=>{console.error(e);process.exitCode=1});

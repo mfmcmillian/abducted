@@ -1,0 +1,16 @@
+[
+  {
+    "name": "upgrade-round",
+    "text": "Attention on deck. The next volunteer scan is starting. Please remain aboard.",
+    "voice": "onwK4e9ZLuTAKqWW03F9",
+    "stability": 0.65,
+    "style": 0.05
+  },
+  {
+    "name": "upgrade-empty",
+    "text": "No eligible volunteers found. Registration remains open for the next scan.",
+    "voice": "onwK4e9ZLuTAKqWW03F9",
+    "stability": 0.65,
+    "style": 0.05
+  }
+]

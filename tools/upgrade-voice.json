@@ -1,0 +1,16 @@
+[
+  {
+    "name": "upgrade-scan",
+    "text": "Volunteer selected. Hold still while we check the fit.",
+    "voice": "onwK4e9ZLuTAKqWW03F9",
+    "stability": 0.65,
+    "style": 0.05
+  },
+  {
+    "name": "upgrade-award",
+    "text": "Insufficient pockets. Correcting. Your new wearable is on its way.",
+    "voice": "onwK4e9ZLuTAKqWW03F9",
+    "stability": 0.65,
+    "style": 0.05
+  }
+]

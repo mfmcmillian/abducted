@@ -4,283 +4,247 @@ export interface RadioEpisode { id: string; title: string; tier: number; src: st
 export const RADIO_EPISODES: RadioEpisode[] = [
   {
     "id": "ep1",
-    "title": "The Pickup",
+    "title": "01 / Roadside",
     "tier": 0,
     "src": "sounds/radio/ep1.mp3",
-    "seconds": 55.36,
+    "seconds": 19.79,
     "cues": [
       {
-        "who": "tammy",
-        "text": "This is Tammy Pruitt, and that's my husband Dale, and we are broadcasting from inside the thing that took us.",
+        "who": "dale",
+        "text": "Tammy, stay in the truck.",
         "at": 0.6,
-        "seconds": 6.5
+        "seconds": 2.48
       },
       {
         "who": "dale",
-        "text": "We were on Route 14 outside Harlan. The radio quit mid-song. Then every cow in Erwin's field turned its head at once. Same direction. Up.",
-        "at": 7.55,
-        "seconds": 13.1
+        "text": "I'm recording this for Erwin. We're at his south field. The fence is still up. All the cattle are gone. There's no tracks by the gate.",
+        "at": 3.88,
+        "seconds": 8.72
       },
       {
         "who": "tammy",
-        "text": "Dale said it was the weather. Dale says a lot of things are the weather.",
-        "at": 21.1,
-        "seconds": 4.5
+        "text": "Dale. Get in.",
+        "at": 13,
+        "seconds": 1.12
       },
       {
         "who": "dale",
-        "text": "The light came down white and quiet, like snow falling the wrong way. The truck came with us. The dog did not.",
-        "at": 26.05,
-        "seconds": 8.41
+        "text": "Hang on. Somebody's calling from the ditch.",
+        "at": 14.27,
+        "seconds": 2.08
       },
       {
         "who": "tammy",
-        "text": "They apologised. Very polite. They said we weren't on the list, and would we like to go home.",
-        "at": 34.91,
-        "seconds": 5.99
-      },
-      {
-        "who": "dale",
-        "text": "And here is the part I can't explain to you. We looked at each other, and neither one of us said yes.",
-        "at": 41.35,
-        "seconds": 6.59
-      },
-      {
-        "who": "tammy",
-        "text": "The beds hum here. All night. You get used to it. You get used to it faster than you'd think.",
-        "at": 48.39,
-        "seconds": 5.71
+        "text": "That's my voice. Get in the truck.",
+        "at": 16.7,
+        "seconds": 2.24
       }
     ]
   },
   {
     "id": "ep2",
-    "title": "Ten",
+    "title": "02 / Inventory",
     "tier": 1,
     "src": "sounds/radio/ep2.mp3",
-    "seconds": 50.49,
+    "seconds": 29.27,
     "cues": [
       {
-        "who": "dale",
-        "text": "The hole out the window ate ten cows today. The crew calls that a good start. I call it a number I keep hearing in my sleep.",
+        "who": "tammy",
+        "text": "It's Tuesday. I think. They've put our things in a room. Dale's jacket. The keys. That little radio from the kitchen.",
         "at": 0.6,
-        "seconds": 8.54
+        "seconds": 8.72
       },
       {
         "who": "tammy",
-        "text": "He named them. Every one. He says you have to, or they just become a count.",
-        "at": 9.59,
-        "seconds": 5.48
-      },
-      {
-        "who": "dale",
-        "text": "Number seven was a Gerald. Red collar, white blaze, looked right at me before it went in. Didn't look scared. That's the thing.",
-        "at": 15.52,
-        "seconds": 9.94
+        "text": "I wrote down what was missing. Then I found the list already in the drawer. Same spelling mistake. I always put two Ls in calendar.",
+        "at": 9.77,
+        "seconds": 9.12
       },
       {
         "who": "tammy",
-        "text": "Nothing here looks scared. Not the cows. Not us. I've started wondering if that's something they do to you, or something you do to yourself.",
-        "at": 25.91,
-        "seconds": 8.64
-      },
-      {
-        "who": "dale",
-        "text": "After the tenth one, the lights in the long hallway stopped flickering. Steadied right out, like a held breath let go.",
-        "at": 35,
-        "seconds": 7.8
+        "text": "Dale says I must have done it yesterday. He won't look at the date.",
+        "at": 19.79,
+        "seconds": 3.36
       },
       {
         "who": "tammy",
-        "text": "Keep sending them, folks. I say that like a joke. Listen to me. It isn't coming out like a joke.",
-        "at": 43.25,
-        "seconds": 5.99
+        "text": "I'm putting this under the radio. If there's another one here tomorrow, don't move it.",
+        "at": 23.65,
+        "seconds": 4.72
       }
     ]
   },
   {
     "id": "ep3",
-    "title": "Thirty",
+    "title": "03 / Return Channel",
     "tier": 2,
     "src": "sounds/radio/ep3.mp3",
-    "seconds": 44.92,
+    "seconds": 22.56,
     "cues": [
       {
-        "who": "tammy",
-        "text": "Thirty. The captain said the hole has filled out. He said it the way you'd talk about a boy after a summer of farm work.",
+        "who": "dale",
+        "text": "Return channel three. Testing. They said we'd hear the house phone when it connected.",
         "at": 0.6,
-        "seconds": 6.59
-      },
-      {
-        "who": "dale",
-        "text": "It's bigger. I held my thumb up to the glass the way my dad taught me for deer, and it doesn't cover it anymore.",
-        "at": 7.64,
-        "seconds": 6.83
+        "seconds": 4.56
       },
       {
         "who": "tammy",
-        "text": "The ship runs warmer now. The walls tick at night, the way a stove ticks cooling. Except they're not cooling.",
-        "at": 14.92,
-        "seconds": 7.06
+        "text": "What did you hear?",
+        "at": 6.36,
+        "seconds": 3.04
       },
       {
         "who": "dale",
-        "text": "Tammy's been redecorating the pod bay. Curtains. She found fabric somewhere. I didn't ask where.",
-        "at": 22.43,
-        "seconds": 8.31
+        "text": "You. Asking me to open the front door.",
+        "at": 9.6,
+        "seconds": 2.48
       },
       {
         "who": "tammy",
-        "text": "Somebody has to make it a home. You make it a home, and then it is one, and then you stop asking how you got there.",
-        "at": 31.19,
-        "seconds": 6.69
+        "text": "I was here.",
+        "at": 12.68,
+        "seconds": 0.96
       },
       {
         "who": "dale",
-        "text": "We are not leaving. I want to be clear that nobody has told us we can't.",
-        "at": 38.33,
-        "seconds": 5.34
+        "text": "I know. I could see you through the glass.",
+        "at": 13.94,
+        "seconds": 2.56
+      },
+      {
+        "who": "dale",
+        "text": "I've pulled the cable. I'm leaving it out. Don't let them reconnect it.",
+        "at": 17.5,
+        "seconds": 4.16
       }
     ]
   },
   {
     "id": "ep4",
-    "title": "Mauve",
+    "title": "04 / Television",
     "tier": 3,
     "src": "sounds/radio/ep4.mp3",
-    "seconds": 45.18,
+    "seconds": 31.21,
     "cues": [
       {
-        "who": "dale",
-        "text": "The sky outside changed colour in the night. Seventy-five cows, the crew says, like it's a weather report.",
+        "who": "tammy",
+        "text": "The television's showing our living room again. There's a cup on the table. Dale broke that cup in March.",
         "at": 0.6,
-        "seconds": 7.15
+        "seconds": 6.72
       },
       {
         "who": "tammy",
-        "text": "It's mauve.",
-        "at": 8.2,
-        "seconds": 0.93
-      },
-      {
-        "who": "dale",
-        "text": "It's purple.",
-        "at": 9.58,
-        "seconds": 1.02
+        "text": "I've been watching the window. A car goes past, then a man with a dog. Same car. Same man. Every forty seconds.",
+        "at": 7.82,
+        "seconds": 9.44
       },
       {
         "who": "tammy",
-        "text": "I sold curtains at Ferguson's for eleven years, Dale. It's mauve. It's the exact mauve of a bruise on the third day.",
-        "at": 11.05,
-        "seconds": 7.2
-      },
-      {
-        "who": "dale",
-        "text": "The captain says the hole is bending light now. Things out the window arrive a half second after they happen. Including, I think, us.",
-        "at": 18.7,
-        "seconds": 10.03
+        "text": "Someone's in Dale's chair now. I can't see their face.",
+        "at": 18.26,
+        "seconds": 3.92
       },
       {
         "who": "tammy",
-        "text": "He stood at that glass four hours yesterday. When I said his name, he answered before I finished saying it.",
-        "at": 29.18,
-        "seconds": 6.64
+        "text": "They've picked up the remote.",
+        "at": 22.88,
+        "seconds": 1.52
       },
       {
-        "who": "dale",
-        "text": "Send more cows. It likes them. And I have started to want what it wants, and I'd be lying if I said I minded.",
-        "at": 36.27,
-        "seconds": 7.66
+        "who": "tammy",
+        "text": "Dale? It changed the channel in here.",
+        "at": 25.8,
+        "seconds": 4.56
       }
     ]
   },
   {
     "id": "ep5",
-    "title": "Company",
+    "title": "05 / Open Microphone",
     "tier": 4,
     "src": "sounds/radio/ep5.mp3",
-    "seconds": 46.87,
+    "seconds": 19.91,
     "cues": [
       {
-        "who": "tammy",
-        "text": "A second ship came out of nothing last night, right beside us. No sound. Just there, the way a thought is suddenly there.",
+        "who": "dale",
+        "text": "Leave the music on. Come over here.",
         "at": 0.6,
-        "seconds": 7.48
-      },
-      {
-        "who": "dale",
-        "text": "I said it's the in-laws. Tammy didn't laugh. Tammy always laughs at that one.",
-        "at": 8.53,
-        "seconds": 5.62
+        "seconds": 1.92
       },
       {
         "who": "tammy",
-        "text": "It isn't my mother, Dale. My mother never sat that still.",
-        "at": 14.6,
-        "seconds": 3.95
+        "text": "Did you get it?",
+        "at": 2.92,
+        "seconds": 0.64
       },
       {
         "who": "dale",
-        "text": "The crew's excited. A hole this size draws visitors, they say. A hundred and fifty cows, and we're a destination.",
-        "at": 18.99,
-        "seconds": 8.03
+        "text": "The recording from the truck. Listen to the bit before the light comes down. There's somebody breathing right by the microphone.",
+        "at": 3.76,
+        "seconds": 6
       },
       {
         "who": "tammy",
-        "text": "I watched it a long time. It never moved. But around three in the morning every light on it came on at once, and I swear to you they were facing us.",
-        "at": 27.48,
-        "seconds": 8.73
+        "text": "That's you.",
+        "at": 10.26,
+        "seconds": 2.08
       },
       {
         "who": "dale",
-        "text": "If you see it from the windows, wave. If something waves back, don't tell me how many arms. I've decided I'd rather not know.",
-        "at": 36.66,
-        "seconds": 8.96
+        "text": "I'm outside. You can see me through the windscreen.",
+        "at": 12.74,
+        "seconds": 2.48
+      },
+      {
+        "who": "tammy",
+        "text": "Turn it off.",
+        "at": 16.22,
+        "seconds": 0.96
+      },
+      {
+        "who": "dale",
+        "text": "I'm trying. The button's not—",
+        "at": 17.38,
+        "seconds": 1.68
       }
     ]
   },
   {
     "id": "ep6",
-    "title": "Three Hundred",
+    "title": "06 / Unlabelled",
     "tier": 5,
     "src": "sounds/radio/ep6.mp3",
-    "seconds": 55.83,
+    "seconds": 24.83,
     "cues": [
       {
-        "who": "dale",
-        "text": "Three hundred. The hole takes up half the glass now. You can see it from the bathroom. You can see it with your eyes closed.",
+        "who": "tammy",
+        "text": "I've got the return pod open. There's a road outside. I can smell rain. I'm leaving this here in case it closes.",
         "at": 0.6,
-        "seconds": 9.29
+        "seconds": 9.2
       },
       {
         "who": "tammy",
-        "text": "It glows. Soft, like a nightlight in a hallway. I've grown fond of it. That's the word I keep using. Fond.",
-        "at": 10.34,
-        "seconds": 7.89
+        "text": "Dale's by the truck. He's waving me over.",
+        "at": 10.6,
+        "seconds": 2.56
+      },
+      {
+        "who": "tammy",
+        "text": "There's someone in the passenger seat.",
+        "at": 14.36,
+        "seconds": 1.76
       },
       {
         "who": "dale",
-        "text": "The captain gave us a plaque. Honorary cargo. We hung it over the bed. The bed hums under it, and now the plaque hums too.",
-        "at": 18.68,
-        "seconds": 9.8
+        "text": "Tammy, stay in the truck.",
+        "at": 17.02,
+        "seconds": 2.48
       },
       {
         "who": "tammy",
-        "text": "We talked about home last night. Harlan. The porch. Erwin's field with no cows in it. We talked for about a minute.",
-        "at": 28.93,
-        "seconds": 7.15
-      },
-      {
-        "who": "dale",
-        "text": "Then the beds started up, and the hum got into the talking, and the talking stopped, and that was all right.",
-        "at": 36.53,
-        "seconds": 7.89
-      },
-      {
-        "who": "tammy",
-        "text": "This is Dale and Tammy Pruitt, live from the ship. We are enjoying it. We are. Good night, Earth. Leave a light on. Or don't. It finds you either way.",
-        "at": 44.88,
-        "seconds": 9.71
+        "text": "I'm not in the truck.",
+        "at": 21.1,
+        "seconds": 2.88
       }
     ]
   }

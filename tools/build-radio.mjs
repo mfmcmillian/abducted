@@ -4,6 +4,7 @@
 //   node tools/build-radio.mjs            (renders missing lines with ElevenLabs, then stitches)
 //
 // Lines are cached in %TEMP%/radio-lines so re-running only stitches. Needs ffmpeg/ffprobe on PATH.
+import { createHash } from 'node:crypto'
 import { execFileSync } from 'node:child_process'
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
@@ -11,7 +12,7 @@ import { join } from 'node:path'
 const here = new URL('.', import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, '$1')
 const root = join(here, '..')
 const script = JSON.parse(readFileSync(join(here, 'radio-script.json'), 'utf8'))
-const tmp = join(process.env.LOCALAPPDATA ?? process.env.TEMP, 'Temp', 'radio-lines-v2')
+const tmp = join(process.env.LOCALAPPDATA ?? process.env.TEMP, 'Temp', 'radio-lines-v3', createHash('sha256').update(JSON.stringify(script)).digest('hex').slice(0, 16))
 mkdirSync(tmp, { recursive: true })
 const outDir = join(root, 'sounds', 'radio')
 mkdirSync(outDir, { recursive: true })
@@ -20,7 +21,7 @@ mkdirSync(outDir, { recursive: true })
 const lines = []
 for (const ep of script.episodes) {
   ep.lines.forEach(([who, text], i) => {
-    lines.push({ name: `${ep.id}-${String(i).padStart(2, '0')}`, text, voice: script.voices[who], stability: 0.5, style: 0.25 })
+    lines.push({ name: `${ep.id}-${String(i).padStart(2, '0')}`, text, voice: script.voices[who], model: script.model, stability: 0.5, style: 0 })
   })
 }
 const linesFile = join(tmp, 'lines.json')
@@ -30,17 +31,17 @@ execFileSync('node', [join(here, 'elevenlabs.mjs'), linesFile, tmp], { stdio: 'i
 const duration = (file) => Number(execFileSync('ffprobe', ['-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', file]).toString().trim())
 
 // 2. stitch each episode: gap between lines, a touch of radio EQ, loudness-normalised hot
-const GAP = 0.45
+const GAP = 0.25
 const LEAD = 0.6
 const episodes = []
 for (const ep of script.episodes) {
-  const files = ep.lines.map((_, i) => join(tmp, `${ep.id}-${String(i).padStart(2, '0')}.mp3`))
+  const files = ep.lines.map((_, i) => join(tmp, ep.id === 'ep6' && i === 3 ? 'ep1-00.mp3' : `${ep.id}-${String(i).padStart(2, '0')}.mp3`))
   const durations = files.map(duration)
   const cues = []
   let at = LEAD
   ep.lines.forEach(([who, text], i) => {
-    cues.push({ who, text, at: Math.round(at * 100) / 100, seconds: Math.round(durations[i] * 100) / 100 })
-    at += durations[i] + GAP
+    cues.push({ who, text: text.replace(/\[[^\]]+\]\s*/g, ''), at: Math.round(at * 100) / 100, seconds: Math.round(durations[i] * 100) / 100 })
+    at += durations[i] + (ep.lines[i][2] ?? GAP)
   })
   const total = at + 0.8
   const out = join(outDir, `${ep.id}.mp3`)
@@ -48,7 +49,7 @@ for (const ep of script.episodes) {
   // delay each input to its cue, mix, light radio EQ, then normalise loud (no noise bed: it read as static)
   const delays = files.map((_, i) => `[${i}:a]adelay=${Math.round(cues[i].at * 1000)}|${Math.round(cues[i].at * 1000)}[d${i}]`).join(';')
   const mixIn = files.map((_, i) => `[d${i}]`).join('')
-  const filter = `${delays};${mixIn}amix=inputs=${files.length}:normalize=0,highpass=f=140,lowpass=f=7000,acompressor=threshold=-20dB:ratio=3:attack=8:release=150:makeup=4,loudnorm=I=-12:TP=-1:LRA=9,alimiter=limit=0.95,atrim=0:${total.toFixed(2)}`
+  const filter = `${delays};${mixIn}amix=inputs=${files.length}:normalize=0,highpass=f=90,lowpass=f=9000,loudnorm=I=-16:TP=-1.5:LRA=11,alimiter=limit=0.95,atrim=0:${total.toFixed(2)}`
   execFileSync('ffmpeg', ['-y', '-loglevel', 'error', ...inputs, '-filter_complex', filter, '-ac', '1', '-b:a', '96k', out], { stdio: 'inherit' })
   episodes.push({ id: ep.id, title: ep.title, tier: ep.tier, src: `sounds/radio/${ep.id}.mp3`, seconds: Math.round(total * 100) / 100, cues })
   console.log(ep.id, ep.title, total.toFixed(1) + 's')

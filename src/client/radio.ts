@@ -23,10 +23,13 @@ import { CENTER, SPAWN } from '../layout'
 import { COSMOS_TIERS } from '../shared/cosmos'
 import { cosmosTier, onCosmosTier } from './cosmos'
 import { onLanguage, t } from './i18n'
-import { RADIO_EPISODES, RadioEpisode } from './radioScript'
-import { ROOT } from './root'
+import { RADIO_EPISODES as STORY_EPISODES, RadioEpisode } from './radioScript'
+import { MISSING_TIME, MISSING_TIME_JUMP } from './missingTime'
+import { tourRunning } from './tour'
+const RADIO_EPISODES = [MISSING_TIME, ...STORY_EPISODES]
+import { ROOT, toScene } from './root'
 import { playAt, SFX } from './sfx'
-import { toast } from './ui'
+import { toast, zoomUi } from './ui'
 
 /**
  * Dale and Tammy's radio show: the couple the beam took by mistake, broadcasting from somewhere
@@ -41,7 +44,7 @@ const RADIO_H = 1.161 * RADIO_SCALE
 const AMBER = Color3.create(1, 0.7, 0.25)
 const NAME: Record<'dale' | 'tammy', string> = { dale: 'Dale', tammy: 'Tammy' }
 const MUSIC_VOLUME = 0.8 // what dome.ts starts the music video at
-const DUCKED_VOLUME = 0.08 // the room's music while an episode plays
+const DUCKED_VOLUME = 0.025 // the room's music while an episode plays
 
 let radio: Entity
 let speaker: Entity // dedicated emitter: the episode plays from here, spatial, at the set
@@ -53,6 +56,9 @@ let playing: { ep: RadioEpisode; t: number; next: number; started: boolean } | n
 const LEAD_IN = 2.6
 let lastPlayed = -1 // index into RADIO_EPISODES
 let clock = 0
+let heardMissingTime = false
+let previousVolume = MUSIC_VOLUME
+export const isRadioPlaying = () => playing !== null
 
 const unlocked = () => RADIO_EPISODES.filter((e) => e.tier <= cosmosTier())
 
@@ -60,28 +66,35 @@ function refreshLabel() {
   if (!label) return
   const have = unlocked().length
   const next = RADIO_EPISODES.find((e) => e.tier > cosmosTier())
-  const lines = [t('DALE & TAMMY  ·  LIVE FROM THE COW SHIP')]
-  if (playing) lines.push(t('ON AIR  ·  Episode {0}: {1}', RADIO_EPISODES.indexOf(playing.ep) + 1, t(playing.ep.title)))
-  else lines.push(have > 0 ? t('{0} episodes on the dial  ·  click to listen', have) : t('click to listen'))
-  if (next) lines.push(t('next episode when the hole has eaten {0} cows', COSMOS_TIERS[next.tier]))
-  TextShape.getMutable(label).text = lines.join('\n')
+  const lines = [t('RECOVERED TRANSMISSIONS')]
+  if (playing) lines.push(t('PLAYBACK  ·  Tape {0}: {1}', RADIO_EPISODES.indexOf(playing.ep) + 1, t(playing.ep.title)))
+  else lines.push(have > 0 ? t('{0} tapes recovered  ·  click to listen', have) : t('click to listen'))
+  if (playing?.ep.id === 'missing-time') lines.push(playing.t < MISSING_TIME_JUMP ? 'REC 02:14:00' : 'REC 02:25:00')
+  else if (!playing) lines.push((heardMissingTime ? 'MISSING TIME' : 'NEW: MISSING TIME') + '  |  E to replay')
+  if (next) lines.push(t('next signal at {0} cows', COSMOS_TIERS[next.tier]))
+  const text = lines.join('\n')
+  if (TextShape.get(label).text !== text) TextShape.getMutable(label).text = text
 }
 
 function stop() {
   if (!playing) return
   playing = null
+  toast('', 0)
   if (AudioSource.has(speaker)) AudioSource.getMutable(speaker).playing = false
-  VideoPlayer.getMutable(domeVideo).volume = MUSIC_VOLUME
+  VideoPlayer.getMutable(domeVideo).volume = previousVolume
   refreshLabel()
 }
 
 function play(index: number) {
+  if (playing) stop()
   const ep = RADIO_EPISODES[index]
+  previousVolume = VideoPlayer.get(domeVideo).volume ?? MUSIC_VOLUME
+  if (ep.id === 'missing-time') heardMissingTime = true
   lastPlayed = index
   playing = { ep, t: -LEAD_IN, next: 0, started: false }
   VideoPlayer.getMutable(domeVideo).volume = DUCKED_VOLUME
   refreshLabel()
-  toast(t('VOLUME UP  ·  Episode {0}: {1}', index + 1, t(ep.title)), LEAD_IN + 0.4)
+  toast(t('RECOVERED TAPE {0}  ·  {1}', index + 1, t(ep.title)), LEAD_IN + 0.4)
 }
 
 function onClick() {
@@ -89,9 +102,8 @@ function onClick() {
   if (playing) return stop()
   const list = unlocked()
   if (!list.length) return
-  // first click plays the newest episode; after that, cycle from the start
-  const newest = RADIO_EPISODES.indexOf(list[list.length - 1])
-  const index = lastPlayed < 0 ? newest : (lastPlayed + 1) % list.length
+  // Begin with the first recovered tape; subsequent clicks cycle unlocked recordings.
+  const index = lastPlayed < 0 ? 0 : (lastPlayed + 1) % list.length
   play(index)
 }
 
@@ -100,7 +112,10 @@ function radioSystem(dt: number) {
   const glow = playing ? 0.75 + Math.sin(clock * 6) * 0.25 : 0.45 + Math.sin(clock * 1.4) * 0.15
   LightSource.getMutable(light).intensity = 60 + glow * 160
   if (!playing) return
+  const player = Transform.getOrNull(engine.PlayerEntity)?.position
+  if (!player || Vector3.distanceSquared(toScene(player), SPOT) > 144 || tourRunning() || zoomUi.active) return stop()
   playing.t += dt
+  refreshLabel()
   const { ep } = playing
   if (!playing.started) {
     if (playing.t < 0) return
@@ -110,7 +125,8 @@ function radioSystem(dt: number) {
   }
   while (playing.next < ep.cues.length && ep.cues[playing.next].at <= playing.t) {
     const cue = ep.cues[playing.next++]
-    toast(`${NAME[cue.who]}:  ${t(cue.text)}`, cue.seconds + 0.6)
+    const name = ep.id === 'missing-time' ? (cue.who === 'dale' ? 'Operator' : 'Distant voice') : NAME[cue.who]
+    toast(`${name}:  ${t(cue.text)}`, cue.seconds + 0.6)
   }
   if (playing.t >= ep.seconds + 0.5) stop()
 }
@@ -142,6 +158,9 @@ export function createRadio(video: Entity) {
 
   for (const e of [radio, table]) pointerEventsSystem.onPointerDown({ entity: e, opts: { button: InputAction.IA_POINTER, hoverText: t('Listen to the radio'), maxDistance: 10 } }, onClick)
 
+  pointerEventsSystem.onPointerDown({ entity: radio, opts: { button: InputAction.IA_PRIMARY, hoverText: 'Replay missing-time tape', maxDistance: 10 } }, () => play(0))
+
+  refreshLabel()
   engine.addSystem(radioSystem)
   onLanguage(refreshLabel)
   onCosmosTier((_tier, first) => {

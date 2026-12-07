@@ -1,3 +1,4 @@
+import { tutorialEnding, TUTORIAL_ENDING_TEXT } from './tutorialEnding'
 import { engine, UiCanvasInformation } from '@dcl/sdk/ecs'
 import { Color4 } from '@dcl/sdk/math'
 import { t } from './i18n'
@@ -30,6 +31,7 @@ export const hud = {
   edge: false,
   /** practice: has the tutorial cow been caught */
   practiceDone: false,
+  practiceHint: '',
   /** 3, 2, 1, GO */
   countdown: '',
   results: { score: 0, cows: 0, attempts: 0, successes: 0, best: 0, isBest: false, saved: '' },
@@ -48,7 +50,13 @@ const DIM = Color4.create(0.7, 0.8, 0.9, 0.9)
 const PANEL = Color4.create(0.02, 0.04, 0.06, 0.82)
 
 function Toast() {
-  if (!toastText || now > toastUntil) return null
+  const completion = tutorialEnding.active && hud.mode === 'hidden' && !zoomUi.active
+  const message = completion ? (tutorialEnding.reward > 0 ? '+' + tutorialEnding.reward + ' KUDOS CONFIRMED\n' : '') + TUTORIAL_ENDING_TEXT : toastText
+  if (!completion && (!message || now > toastUntil)) return null
+  const { canvas } = hudLayout()
+  const width = Math.min(680, canvas.w - canvas.left - canvas.right - 48)
+  const fontSize = canvas.w < 900 ? 18 : 22
+  const lines = Math.max(1, message.split('\n').reduce((total, line) => total + Math.max(1, Math.ceil(line.length / (width / (fontSize * 0.55)))), 0))
   return (
     <UiEntity
       uiTransform={{
@@ -59,11 +67,11 @@ function Toast() {
         justifyContent: 'center',
         alignItems: 'flex-end',
         flexDirection: 'row',
-        padding: { bottom: 120 }
+        padding: { bottom: canvas.bottom + 220 }
       }}
     >
-      <UiEntity uiTransform={{ padding: { top: 10, bottom: 10, left: 22, right: 22 }, maxWidth: 1200 }} uiBackground={{ color: Color4.create(0.02, 0.05, 0.03, 0.85) }}>
-        <Label value={toastText} fontSize={30} color={GREEN} textAlign="middle-center" />
+      <UiEntity uiTransform={{ width, padding: { top: 18, bottom: 18, left: 24, right: 24 }, flexDirection: 'column' }} uiBackground={{ color: Color4.create(0.02, 0.05, 0.03, 0.85) }}>
+        <Label value={message} fontSize={fontSize} color={Color4.White()} textAlign="middle-center" uiTransform={{ width: '100%', height: Math.max(40, lines * fontSize * 1.35), flexShrink: 0 }} />
       </UiEntity>
     </UiEntity>
   )
@@ -103,10 +111,10 @@ function PlayingHud() {
         <Label value={`x${hud.combo.toFixed(2)}`} fontSize={22} color={hud.combo > 1 ? Color4.create(1, 0.85, 0.4, 1) : DIM} />
       </UiEntity>
       <UiEntity uiTransform={{ height: 6 }} />
-      <Label value={t('WASD to fly  ·  look at a cow, click or E to drop the beam')} fontSize={18} color={DIM} />
+      <Label value={t('WASD to fly  ·  look at a cow, click or E to drop the beam')} fontSize={22} color={DIM} />
 
-      <UiEntity uiTransform={{ positionType: 'absolute', position: { top: 24, right: 24 } }}>
-        <Button value={t('LEAVE GAME')} variant="secondary" fontSize={16} uiTransform={{ width: 190, height: 38 }} onMouseDown={() => hud.onLeave()} />
+      <UiEntity uiTransform={{ positionType: 'absolute', position: { top: 116, right: 24 } }}>
+        <Button value={t('LEAVE GAME')} variant="secondary" fontSize={16} uiTransform={{ width: 210, height: 48 }} onMouseDown={() => hud.onLeave()} />
       </UiEntity>
 
       <UiEntity uiTransform={{ positionType: 'absolute', position: { bottom: 150 }, flexDirection: 'column', alignItems: 'center' }}>
@@ -121,14 +129,14 @@ function PlayingHud() {
           <Label value={hud.practiceDone ? t('GOT ONE!') : t('PRACTICE')} fontSize={28} color={GREEN} textAlign="middle-center" />
           <UiEntity uiTransform={{ height: 6 }} />
           <Label
-            value={hud.practiceDone ? t('the real round starts in a moment') : t('no clock yet: fly over to the cow, look at it, click or E to drop the beam\nthe beam needs a moment to grab, so lead the cow a little')}
+            value={hud.practiceHint}
             fontSize={20}
             color={Color4.White()}
             textAlign="middle-center"
           />
           {!hud.practiceDone ? (
             <UiEntity uiTransform={{ margin: { top: 12 } }}>
-              <Button value={t('SKIP PRACTICE  (F)')} variant="secondary" fontSize={16} uiTransform={{ width: 260, height: 38 }} onMouseDown={() => hud.onSkip()} />
+              <Button value={t('SKIP PRACTICE  (F)')} variant="secondary" fontSize={16} uiTransform={{ width: 280, height: 48 }} onMouseDown={() => hud.onSkip()} />
             </UiEntity>
           ) : null}
         </UiEntity>
@@ -182,89 +190,17 @@ function Stat(props: { label: string; value: string }) {
   return (
     <UiEntity uiTransform={{ flexDirection: 'column', alignItems: 'center', margin: { left: 14, right: 14 } }}>
       <Label value={props.value} fontSize={26} color={Color4.White()} textAlign="middle-center" />
-      <Label value={props.label} fontSize={14} color={DIM} textAlign="middle-center" />
+      <Label value={props.label} fontSize={18} color={DIM} textAlign="middle-center" />
     </UiEntity>
   )
 }
 
-const PINK = Color4.create(1, 0.55, 0.85, 1)
-const PURPLE_UI = Color4.create(0.8, 0.6, 1, 1)
-// the Antrom AFK dock's look: same panel texture (images/ui-panel.png), slices, colour and sizes
-const NAVY_SOFT = Color4.fromHexString('#2a3550f2')
-const PANEL_TEX = { textureMode: 'nine-slices' as const, texture: { src: 'images/ui-panel.png' }, textureSlices: { top: 36 / 128, bottom: 36 / 128, left: 36 / 128, right: 36 / 128 }, color: NAVY_SOFT }
-const PILL_TEX = { textureMode: 'nine-slices' as const, texture: { src: 'images/ui-pill.png' }, textureSlices: { top: 0.49, bottom: 0.49, left: 0.245, right: 0.245 }, color: NAVY_SOFT }
-const icon = (src: string) => ({ textureMode: 'stretch' as const, texture: { src } })
-
-/**
- * Design-pixel scale, as the Antrom wearable does it: the HUD keeps a constant fraction of the
- * usable screen height (designed at 1080), clamped so it never gets silly on odd canvases.
- */
 function hudLayout() {
   const info = UiCanvasInformation.getOrNull(engine.RootEntity)
   const area = info?.interactableArea
   const canvas = { w: info?.width || 1920, h: info?.height || 1080, left: area?.left ?? 0, right: area?.right ?? 0, top: area?.top ?? 0, bottom: area?.bottom ?? 0 }
-  const scale = info?.width ? Math.max(0.55, Math.min(1.3, (canvas.h - canvas.top - canvas.bottom) / 1080)) : 1
+  const scale = info?.width ? Math.max(0.75, Math.min(1.1, (canvas.h - canvas.top - canvas.bottom) / 900, (canvas.w - canvas.left - canvas.right) / 1100)) : 1
   return { canvas, S: (n: number) => Math.round(n * scale * 100) / 100 }
-}
-
-/** One line of the panel: icon tile, a bold value, a small caption. Every text has a height so the rows stack. */
-function PanelRow(props: { icon: string; value: string; caption: string; S: (n: number) => number; color?: Color4 }) {
-  const { S } = props
-  return (
-    <UiEntity uiTransform={{ flexDirection: 'row', alignItems: 'center', width: '100%', height: S(74), margin: { top: S(10) } }}>
-      <UiEntity uiTransform={{ width: S(64), height: S(64), flexShrink: 0 }} uiBackground={icon(props.icon)} />
-      <UiEntity uiTransform={{ flexDirection: 'column', flexGrow: 1, flexShrink: 1, minWidth: 0, margin: { left: S(14) }, justifyContent: 'center' }}>
-        <Label value={props.value} fontSize={S(26)} color={props.color ?? Color4.White()} textAlign="middle-left" uiTransform={{ width: '100%', height: S(34) }} />
-        <Label value={props.caption} fontSize={S(18)} color={DIM} textAlign="middle-left" uiTransform={{ width: '100%', height: S(26) }} />
-      </UiEntity>
-    </UiEntity>
-  )
-}
-
-/**
- * The kudos board on the left, in the band under the explorer's top-left HUD, laid out like the
- * Antrom AFK dock (same panel texture, 420 design px wide, 18 px padding). The header tab above
- * it drags the whole thing; a double tap on the tab snaps it home.
- */
-let kudosMinimized = false
-
-function KudosPanel() {
-  if (!kudosHud.synced || hud.mode !== 'hidden' || zoomUi.active) return null
-  const k = kudosHud
-  const { canvas, S } = hudLayout()
-  const { dx, dy } = dragOffsetPx('kudos')
-  return (
-    <UiEntity uiTransform={{ positionType: 'absolute', position: { top: canvas.top + S(120) + dy, right: canvas.right + S(18) - dx }, flexDirection: 'column', alignItems: 'flex-end' }}>
-      <UiEntity uiTransform={{ width: S(420), height: S(44), flexDirection: 'row', alignItems: 'center', justifyContent: 'center', margin: { bottom: kudosMinimized ? 0 : -S(6) } }}>
-        <UiEntity uiTransform={{ width: S(300), height: S(44), alignItems: 'center', justifyContent: 'center' }} uiBackground={PILL_TEX} onMouseDown={() => startDrag('kudos')}>
-          <Label value={kudosMinimized ? `${t('ABDUCTED!  KUDOS')}   ${k.kudos}` : t('ABDUCTED!  KUDOS')} fontSize={S(20)} color={GREEN} textAlign="middle-center" uiTransform={{ width: '100%', height: S(32) }} />
-        </UiEntity>
-        <UiEntity uiTransform={{ width: S(36), height: S(36), margin: { left: S(6) }, alignItems: 'center', justifyContent: 'center' }} uiBackground={{ color: Color4.create(0.02, 0.05, 0.03, 0.9) }} onMouseDown={() => (kudosMinimized = !kudosMinimized)}>
-          <Label value={kudosMinimized ? '+' : '–'} fontSize={S(24)} color={GREEN} textAlign="middle-center" uiTransform={{ width: '100%', height: S(32) }} />
-        </UiEntity>
-      </UiEntity>
-      {kudosMinimized ? null : (
-      <UiEntity uiTransform={{ width: S(420), padding: S(18), flexDirection: 'column' }} uiBackground={PANEL_TEX}>
-        {/* header: icon, title, the number */}
-        <UiEntity uiTransform={{ width: '100%', height: S(64), flexDirection: 'row', alignItems: 'center', margin: { bottom: S(6) } }}>
-          <UiEntity uiTransform={{ width: S(60), height: S(60), flexShrink: 0 }} uiBackground={icon('images/ui-icon-kudos.png')} />
-          <Label value={t('KUDOS')} fontSize={S(26)} color={GREEN} textAlign="middle-left" uiTransform={{ flexGrow: 1, flexShrink: 1, minWidth: 0, height: S(40), margin: { left: S(14) } }} />
-          <Label value={`${k.kudos}`} fontSize={S(40)} color={Color4.White()} textAlign="middle-right" uiTransform={{ width: S(140), height: S(50) }} />
-        </UiEntity>
-        <PanelRow icon="images/ui-icon-cow.png" value={t('{0} in the cargo bay', k.cargo)} caption={t('{0} of yours floating outside', k.launched)} S={S} />
-        <PanelRow icon="images/ui-icon-hole.png" value={t('black hole in {0}', formatTime(k.nextHoleIn))} caption={t('10 kudos per floating cow it eats')} S={S} color={PURPLE_UI} />
-        <PanelRow icon="images/ui-icon-hole.png" value={t('{0} cows fed by everyone', k.mass)} caption={k.toNext > 0 ? t('{0} more and the hole grows', k.toNext) : t('the hole is as big as it gets')} S={S} color={PURPLE_UI} />
-        {k.carrying ? (
-          <UiEntity uiTransform={{ width: '100%', height: S(44), margin: { top: S(12) }, justifyContent: 'center', alignItems: 'center' }} uiBackground={{ color: Color4.create(0.35, 0.05, 0.25, 0.9) }}>
-            <Label value={t('Carrying a cow: click the COW LAUNCHER')} fontSize={S(18)} color={PINK} textAlign="middle-center" uiTransform={{ width: '100%', height: S(30) }} />
-          </UiEntity>
-        ) : null}
-        <Label value={t('KUDOS buy Alien Costumes from Nov 7')} fontSize={S(18)} color={GREEN} textAlign="middle-left" uiTransform={{ width: '100%', height: S(28), margin: { top: S(12) } }} />
-        <Label value={t('hold the tab to move  ·  double-tap resets')} fontSize={S(14)} color={DIM} textAlign="middle-left" uiTransform={{ width: '100%', height: S(20), margin: { top: S(4) } }} />
-      </UiEntity>
-      )}
-    </UiEntity>
-  )
 }
 
 /** Earth zoom overlay state, driven by earthZoom.ts: a white-out level and a hint line. */
@@ -291,6 +227,18 @@ function Hud() {
   return <PlayingHud />
 }
 
+export const pickupHud = { text: '' }
+function PickupPrompt() {
+  if (!pickupHud.text || upgradeHud.cinematic || zoomUi.active || hud.mode !== 'hidden') return null
+  const { canvas, S } = hudLayout()
+  const waiting = pickupHud.text === t('Picking up...')
+  return <UiEntity uiTransform={{ positionType: 'absolute', position: { bottom: canvas.bottom + 110 }, width: '100%', justifyContent: 'center' }}>
+    <UiEntity uiTransform={{ padding: S(12), alignItems: 'center', flexDirection: 'row' }} uiBackground={{ color: SURFACE }}>
+      <UiEntity uiTransform={{ width: S(38), height: S(38), alignItems: 'center', justifyContent: 'center', margin: { right: S(14) } }} uiBackground={{ color: MINT }}><Label value={waiting ? '...' : 'E'} fontSize={S(22)} color={INK} uiTransform={{ width: '100%', height: S(32) }} /></UiEntity>
+      <Label value={waiting ? 'Picking up cow...' : 'Pick up cow'} fontSize={S(22)} color={Color4.White()} uiTransform={{ width: S(210), height: S(38) }} />
+    </UiEntity>
+  </UiEntity>
+}
 export function initUi() {
   engine.addSystem((dt) => {
     now += dt
@@ -298,9 +246,120 @@ export function initUi() {
   ReactEcsRenderer.setUiRenderer(() => (
     <UiEntity uiTransform={{ width: '100%', height: '100%', positionType: 'absolute' }}>
       <Hud />
-      <KudosPanel />
+      <SceneDock />
+      <PickupPrompt />
       <Toast />
       <ZoomOverlay />
     </UiEntity>
   ))
+}
+
+let upgradeRosterPage = 0
+export const upgradeHud = { joining: false, notice: '', rewardCount: 0, state: 'Connecting to event service', roster: [] as { address: string; name: string }[], lastWinner: '', lastWinnerName: '', volunteers: 0, owned: false, received: false, active: false, remaining: 0, next: 0, entered: false, cinematic: false, toggle: () => {} }
+
+const SURFACE = Color4.fromHexString('#0b141df5')
+const TILE = Color4.fromHexString('#1d2b35ff')
+const MINT = Color4.fromHexString('#88ffd0ff')
+const GOLD = Color4.fromHexString('#f1cb82ff')
+const INK = Color4.fromHexString('#0b141dff')
+let dockTab: 'upgrade' | 'cargo' = 'upgrade'
+let dockClosed = false
+let hoveredAction = ''
+
+function DockButton(props: { id: string; text: string; click: () => void; primary?: boolean; disabled?: boolean; width?: number | `${number}%` }) {
+  const { S } = hudLayout()
+  const bg = props.disabled ? TILE : props.primary ? (hoveredAction === props.id ? Color4.White() : MINT) : hoveredAction === props.id ? Color4.fromHexString('#304550ff') : TILE
+  return <UiEntity uiTransform={{ width: props.width || '100%', height: S(44), justifyContent: 'center', alignItems: 'center', flexShrink: 0 }} uiBackground={{ color: bg }}
+    onMouseEnter={() => { hoveredAction = props.id }} onMouseLeave={() => { hoveredAction = '' }} onMouseDown={() => { if (!props.disabled) props.click() }}>
+    <Label value={props.text} fontSize={S(17)} color={props.primary && !props.disabled ? INK : props.disabled ? DIM : Color4.White()} textAlign="middle-center" uiTransform={{ width: '100%', height: S(32) }} />
+  </UiEntity>
+}
+function DockText(props: { text: string; size?: number; color?: Color4; height?: number }) {
+  const { S } = hudLayout()
+  return <Label value={props.text} fontSize={S(props.size || 17)} color={props.color || Color4.White()} textAlign="middle-left" uiTransform={{ width: '100%', height: S(props.height || 28), flexShrink: 0 }} />
+}
+function DockGap(props: { n?: number }) { return <UiEntity uiTransform={{ height: hudLayout().S(props.n || 12), flexShrink: 0 }} /> }
+function SceneDock() {
+  if (zoomUi.active || hud.mode !== 'hidden') return null
+  const { canvas, S } = hudLayout()
+  if (upgradeHud.cinematic) return <UiEntity uiTransform={{ positionType: 'absolute', position: { bottom: canvas.bottom + 36 }, width: '100%', justifyContent: 'center' }}><Label value="THE UPGRADE  /  E to skip" fontSize={24} color={MINT} /></UiEntity>
+  const width = Math.min(S(360), canvas.w - canvas.left - canvas.right - 24)
+  const { dx, dy } = dragOffsetPx('kudos')
+  const right = Math.max(canvas.right + 12, Math.min(canvas.right + 18 - dx, canvas.w - canvas.left - width - 12))
+  const top = Math.max(canvas.top + 16, Math.min(canvas.top + 90 + dy, canvas.h - canvas.bottom - S(dockClosed ? 100 : 590)))
+  return <UiEntity uiTransform={{ positionType: 'absolute', position: { right, top }, width, flexDirection: 'column', padding: S(16) }} uiBackground={{ color: SURFACE }}>
+    <UiEntity uiTransform={{ height: S(3), width: '100%', margin: { bottom: S(12) } }} uiBackground={{ color: MINT }} />
+    <UiEntity uiTransform={{ width: '100%', flexDirection: 'row', alignItems: 'center', height: S(38) }}>
+      <UiEntity uiTransform={{ flexGrow: 1, height: S(38) }} onMouseDown={() => startDrag('kudos')}><DockText text="ABDUCTED!" size={22} height={38} /></UiEntity>
+      <Label value={kudosHud.synced ? kudosHud.kudos.toLocaleString() + ' KUDOS' : 'SYNCING'} fontSize={S(14)} color={MINT} uiTransform={{ width: S(112), height: S(38) }} />
+      <DockButton id="collapse" text={dockClosed ? '+' : '−'} width={S(40)} click={() => { dockClosed = !dockClosed }} />
+    </UiEntity>
+    {dockClosed ? <DockText text={upgradeHud.active ? 'Next selection  ' + formatTime(upgradeHud.next) : upgradeHud.state} size={16} color={DIM} /> : <UiEntity uiTransform={{ flexDirection: 'column', width: '100%' }}>
+      <DockGap />
+      <UiEntity uiTransform={{ flexDirection: 'row', width: '100%' }}>
+        <DockButton id="upgrade-tab" text="UPGRADE" primary={dockTab === 'upgrade'} width="50%" click={() => { dockTab = 'upgrade' }} />
+        <DockButton id="cargo-tab" text={kudosHud.carrying ? 'CARGO / CARRYING' : 'CARGO'} primary={dockTab === 'cargo'} width="50%" click={() => { dockTab = 'cargo' }} />
+      </UiEntity>
+      <DockGap n={18} />
+      {dockTab === 'upgrade' ? <UpgradeDetails /> : <CargoDetails />}
+    </UiEntity>}
+  </UiEntity>
+}
+function UpgradeDetails() {
+  const { canvas, S } = hudLayout()
+  const u = upgradeHud
+  const rows = canvas.h - canvas.top - canvas.bottom < 760 ? 1 : 3
+  const pages = Math.max(1, Math.ceil(u.roster.length / rows))
+  upgradeRosterPage = Math.min(upgradeRosterPage, pages - 1)
+  const roster = u.roster.slice(upgradeRosterPage * rows, (upgradeRosterPage + 1) * rows)
+  const progress = Math.max(0, Math.min(100, (300 - u.next) / 3))
+  const notice = u.notice && !u.notice.startsWith('Entered.') && !u.notice.startsWith('Not entered.') && !u.owned ? u.notice : ''
+  return <UiEntity uiTransform={{ width: '100%', flexDirection: 'column' }}>
+    <DockText text={u.active ? (u.next > 0 ? 'NEXT SELECTION' : 'SELECTING VOLUNTEERS') : 'EVENT STATUS'} size={13} color={DIM} height={22} />
+    <DockText text={u.active ? formatTime(u.next) : u.received ? u.state : 'Connecting...'} size={u.active ? 48 : 22} height={u.active ? 62 : 60} color={u.active && u.next <= 30 ? GOLD : Color4.White()} />
+    <UiEntity uiTransform={{ width: '100%', height: S(3), margin: { top: S(4), bottom: S(12) } }} uiBackground={{ color: TILE }}><UiEntity uiTransform={{ width: (u.active ? progress + '%' : '0%') as `${number}%`, height: '100%' }} uiBackground={{ color: u.next <= 30 ? GOLD : MINT }} /></UiEntity>
+    <DockText text={u.owned ? 'COLLECTED / All rewards collected' : u.entered ? 'ENTERED / Stay in the scene for selection' : u.rewardCount + ' reward types. One you have not collected.'} color={u.entered || u.owned ? MINT : DIM} size={15} height={36} />
+    <DockGap n={6} />
+    {u.active && !u.owned ? <DockButton id="volunteer" text={u.joining ? 'CHECKING ELIGIBILITY...' : u.entered ? 'LEAVE DRAW' : 'VOLUNTEER'} primary={!u.entered} disabled={u.joining} click={() => u.toggle()} /> : <DockText text={u.owned ? 'You can still watch every selection.' : 'Entry opens when the event is ready.'} size={15} color={DIM} height={36} />}
+    {notice ? <DockText text={notice} size={15} color={GOLD} height={54} /> : null}
+    <DockGap n={16} />
+    <DockText text={'VOLUNTEERS / ' + u.roster.length} size={13} color={DIM} height={24} />
+    {roster.length ? roster.map(person => <UiEntity key={person.address} uiTransform={{ width: '100%', height: S(32), padding: { left: S(10) }, margin: { bottom: S(3) } }} uiBackground={{ color: TILE }}><DockText text={person.name} size={17} height={32} /></UiEntity>) : <DockText text={u.active ? 'Be the first to volunteer.' : 'No volunteers entered.'} size={16} color={DIM} height={36} />}
+    {pages > 1 ? <UiEntity uiTransform={{ width: '100%', flexDirection: 'row', alignItems: 'center', margin: { top: S(6) } }}>
+      <DockButton id="prev" text="PREV" width="30%" click={() => { upgradeRosterPage = (upgradeRosterPage + pages - 1) % pages }} />
+      <Label value={(upgradeRosterPage + 1) + ' / ' + pages} color={DIM} fontSize={S(15)} uiTransform={{ width: '40%', height: S(40) }} />
+      <DockButton id="next" text="NEXT" width="30%" click={() => { upgradeRosterPage = (upgradeRosterPage + 1) % pages }} />
+    </UiEntity> : null}
+    <DockGap n={16} />
+    <UiEntity uiTransform={{ width: '100%', padding: S(12), flexDirection: 'column' }} uiBackground={{ color: TILE }}>
+      <DockText text="LAST SELECTED" color={GOLD} size={12} height={20} />
+      <DockText text={u.lastWinner ? u.lastWinnerName || 'Resolving name...' : 'Awaiting first selection'} size={22} height={34} />
+    </UiEntity>
+    <DockGap n={6} />
+    <DockText text="Every 5 minutes / No scheduled end" size={13} color={DIM} height={24} />
+  </UiEntity>
+}
+function CargoDetails() {
+  const k = kudosHud
+  const { S } = hudLayout()
+  return <UiEntity uiTransform={{ width: '100%', flexDirection: 'column' }}>
+    <DockText text="YOUR KUDOS" size={13} color={DIM} height={22} />
+    <DockText text={k.synced ? k.kudos.toLocaleString() : 'Connecting...'} size={44} color={MINT} height={60} />
+    <DockText text="Earn 10 per cow swallowed by the black hole." size={15} color={DIM} height={42} />
+    <DockGap />
+    <UiEntity uiTransform={{ width: '100%', flexDirection: 'column', padding: S(12) }} uiBackground={{ color: TILE }}>
+      <DockText text={k.carrying ? 'COW IN HAND' : 'CARGO BAY'} color={k.carrying ? MINT : DIM} size={13} height={24} />
+      <DockText text={k.carrying ? 'Take it to the launcher' : k.cargo + ' cows waiting'} size={23} height={36} />
+      <DockText text={k.carrying ? 'Aim at the launcher and press E to load.' : 'Walk near a cow. Press E to pick it up.'} size={16} color={DIM} height={42} />
+    </UiEntity>
+    <DockGap n={18} />
+    <DockText text="NEXT BLACK HOLE" size={13} color={DIM} height={24} />
+    <DockText text={formatTime(k.nextHoleIn)} size={36} color={GOLD} height={50} />
+    <DockText text={k.launched + ' of your cows floating outside'} size={17} height={30} />
+    <DockGap />
+    <DockText text={k.mass.toLocaleString() + ' cows fed by everyone'} size={17} height={30} />
+    <DockText text={k.toNext > 0 ? k.toNext + ' more until the black hole grows' : 'The black hole has reached full size'} size={15} color={DIM} height={38} />
+    <DockGap />
+    <DockText text="KUDOS buy Alien Costumes from Nov 7" color={MINT} size={15} height={40} />
+  </UiEntity>
 }

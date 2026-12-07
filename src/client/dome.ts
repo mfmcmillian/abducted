@@ -1,3 +1,4 @@
+import { startOnboarding, createOnboardingGuide } from './onboarding'
 import {
   Animator,
   ColliderLayer,
@@ -242,6 +243,7 @@ export function createApexUfo(): Entity {
 
 /** Fan-favourite cow, standing by the door and greeting whoever walks in. */
 export function createHeroCow(): Entity {
+  createOnboardingGuide()
   const cow = engine.addEntity()
   Transform.create(cow, { parent: ROOT,
     position: Vector3.create(SPAWN.x + 5, 0, SPAWN.z + 3),
@@ -255,10 +257,10 @@ export function createHeroCow(): Entity {
   })
 
   pointerEventsSystem.onPointerDown(
-    { entity: cow, opts: { button: InputAction.IA_POINTER, hoverText: t('Take the tour'), maxDistance: 40 } },
+    { entity: cow, opts: { button: InputAction.IA_POINTER, hoverText: 'Start here / get help', maxDistance: 10 } },
     () => {
       moo(Vector3.create(SPAWN.x + 5, 1.5, SPAWN.z + 3))
-      startTour()
+      startOnboarding()
     }
   )
 
@@ -277,7 +279,7 @@ const PALETTE = [
  * that follow the music (bass drives intensity, the hue walks on every beat).
  */
 export function createInterior() {
-  const ringRadius = 15
+  const ringRadius = 12
   const tiles: Entity[] = []
   const TILE_COUNT = 16
   for (let i = 0; i < TILE_COUNT; i++) {

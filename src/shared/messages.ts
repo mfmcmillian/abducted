@@ -33,6 +33,8 @@ export const Messages = {
   cowLaunch: Schemas.Map({ v: Schemas.Int }),
   /** server -> one client: wallet state; text is an optional toast line */
   cargoState: Schemas.Map({
+    tutorialComplete: Schemas.Boolean,
+    tutorialCowGranted: Schemas.Boolean,
     cargo: Schemas.Int,
     kudos: Schemas.Int,
     launched: Schemas.Int,
@@ -40,13 +42,14 @@ export const Messages = {
     text: Schemas.String
   }),
   /** client -> server: I clicked a cow in the shared pen; let me carry it */
+  tutorialCatch: Schemas.Map({ v: Schemas.Int }),
   cowPickup: Schemas.Map({ v: Schemas.Int }),
   /** server -> all clients: the shared herd (cows in pen + hold) and who is carrying one right now */
   penState: Schemas.Map({ cows: Schemas.Int, carriers: Schemas.Array(Schemas.String) }),
   /** client -> server -> all clients: someone put a cow in the launcher at (x, y, z); play the loading show */
   cowLoading: Schemas.Map({ from: Schemas.String, x: Schemas.Float, y: Schemas.Float, z: Schemas.Float }),
   /** server -> all clients: a cow left the launcher, fly it to (rho, phi, y) in the star ring */
-  cowLaunched: Schemas.Map({ id: Schemas.Int, owner: Schemas.String, rho: Schemas.Float, phi: Schemas.Float, y: Schemas.Float }),
+  cowLaunched: Schemas.Map({ tutorial: Schemas.Boolean, kudos: Schemas.Int, classification: Schemas.Int, id: Schemas.Int, owner: Schemas.String, rho: Schemas.Float, phi: Schemas.Float, y: Schemas.Float }),
   /** server -> one client: everything currently floating (on join) */
   cowsFloating: Schemas.Map({
     cows: Schemas.Array(Schemas.Map({ id: Schemas.Int, owner: Schemas.String, rho: Schemas.Float, phi: Schemas.Float, y: Schemas.Float }))

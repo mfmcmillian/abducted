@@ -1,3 +1,5 @@
+import { createClassificationPicker } from '../shared/classification'
+const pickClassification = createClassificationPicker()
 import { engine } from '@dcl/sdk/ecs'
 import { Storage } from '@dcl/sdk/server'
 import { KUDOS } from '../shared/gameConfig'
@@ -21,9 +23,11 @@ const COSMOS_KEY = 'cosmos'
 const HERD_KEY = 'herd'
 const TAU = Math.PI * 2
 const RING_INNER = 43 // layout.ts SPACE_RADIUS; keep in sync
-const LAUNCHER_AZ = Math.atan2(14, -22) // layout.ts LAUNCHER relative to CENTER; cows fly roughly that way
+const LAUNCHER_AZ = Math.atan2(13, -18) // layout.ts LAUNCHER relative to CENTER; cows fly roughly that way
 
 interface Wallet {
+  tutorialComplete?: boolean
+  tutorialCowGranted?: boolean
   kudos: number
   cargo: number
   launched: number
@@ -88,9 +92,11 @@ async function topUpFreeCows(): Promise<boolean> {
 }
 
 async function pickUp(address: string) {
-  const w = await wallet(address)
   if (carriers.has(address)) return sendPen(address)
-  if (herd <= 0) return sendState(address, w, 'The cargo bay is empty. Play the cow game to catch more cows.')
+  if (herd <= 0) {
+    const w = await wallet(address)
+    return sendState(address, w, 'The cargo bay is empty. Play the cow game to catch more cows.')
+  }
   herd -= 1
   carriers.set(address, Date.now())
   void saveHerd()
@@ -149,7 +155,6 @@ async function loadFloating() {
   } catch (error) {
     console.log(`[Kudos] floating load failed: ${String(error)}`)
   }
-  loaded = true
   console.log(`[Kudos] loaded, ${floating.length} cows floating`)
 }
 
@@ -161,7 +166,17 @@ async function saveFloating() {
   }
 }
 
-async function wallet(address: string): Promise<Wallet> {
+const walletLoads = new Map<string, Promise<Wallet>>()
+function wallet(address: string): Promise<Wallet> {
+  const cached = wallets.get(address)
+  if (cached) return Promise.resolve(cached)
+  const pending = walletLoads.get(address)
+  if (pending) return pending
+  const loading = loadWallet(address).finally(() => walletLoads.delete(address))
+  walletLoads.set(address, loading)
+  return loading
+}
+async function loadWallet(address: string): Promise<Wallet> {
   const cached = wallets.get(address)
   if (cached) return cached
   let w: Wallet = { kudos: 0, cargo: 0, launched: 0, lifetime: 0 }
@@ -192,7 +207,7 @@ async function saveWallet(address: string, w: Wallet) {
 }
 
 function sendState(address: string, w: Wallet, text = '') {
-  room.send('cargoState', { cargo: herd, kudos: w.kudos, launched: w.launched, nextHoleIn: Math.ceil(holeIn), text }, { to: [address] })
+  room.send('cargoState', { tutorialComplete: !!w.tutorialComplete || w.lifetime > 0, tutorialCowGranted: !!w.tutorialCowGranted, cargo: herd, kudos: w.kudos, launched: w.launched, nextHoleIn: Math.ceil(holeIn), text }, { to: [address] })
 }
 
 /** Called by the leaderboard server for every plausible round. */
@@ -210,14 +225,36 @@ export async function addCargo(address: string, cows: number) {
 async function launch(address: string) {
   const w = await wallet(address)
   if (!carriers.has(address)) return sendState(address, w, 'You are not carrying a cow. Pick one up in the CARGO BAY first.')
+  const firstLaunch = !w.tutorialComplete && w.lifetime <= 0
   carriers.delete(address)
   w.launched += 1
+  w.tutorialComplete = true
   const cow: Floating = {
     id: nextId++,
     owner: address,
     rho: RING_INNER + 6 + Math.random() * 10,
     phi: LAUNCHER_AZ + (Math.random() - 0.5) * 1.6,
     y: 4 + Math.random() * 11
+  }
+  if (firstLaunch) {
+    // This cow is consumed by its own tutorial hole, never by the shared herd sweep.
+    w.launched -= 1
+    w.kudos += KUDOS.perCow
+    try {
+      if (!await Storage.player.set(address, PLAYER_KEY, JSON.stringify(w))) throw new Error('Tutorial reward save failed')
+    } catch {
+      w.kudos -= KUDOS.perCow
+      w.tutorialComplete = false
+      carriers.set(address, Date.now())
+      sendPen()
+      sendState(address, w, 'Launch could not be saved. Your cow is still carried. Please try again.')
+      return
+    }
+    void feedCosmos(1)
+    room.send('cowLaunched', { ...cow, tutorial: true, kudos: KUDOS.perCow, classification: -1 })
+    sendPen()
+    sendState(address, w)
+    return
   }
   floating.push(cow)
   // Too many out there: the oldest get swallowed by "a passing anomaly" right away.
@@ -229,7 +266,7 @@ async function launch(address: string) {
   }
   await saveWallet(address, w)
   void saveFloating()
-  room.send('cowLaunched', cow)
+  room.send('cowLaunched', { ...cow, tutorial: false, kudos: 0, classification: pickClassification(Date.now()) })
   sendPen()
   const gifted = await topUpFreeCows()
   sendState(address, w, gifted ? `Last one! ${KUDOS.freeCows} more free cows beamed into the CARGO BAY.` : '')
@@ -271,12 +308,26 @@ async function raid() {
   await credit([cow], 'A raider saucer vaporised your cow. Hazard pay:')
 }
 
+// One training cow per wallet, separate from scored rounds and leaderboards.
+const tutorialPending = new Set<string>()
+async function grantTutorialCow(address: string) {
+  if (tutorialPending.has(address)) return
+  tutorialPending.add(address)
+  try {
+    const w = await wallet(address)
+    if (w.tutorialCowGranted || w.tutorialComplete || w.lifetime > 0) { sendState(address, w); return }
+    w.tutorialCowGranted = true
+    herd += 1
+    await saveWallet(address, w)
+    await saveHerd()
+    sendPen()
+    sendState(address, w, 'Training cow arrived in the cargo bay. Get close and press E.')
+  } finally { tutorialPending.delete(address) }
+}
 let raidIn = KUDOS.raidPeriodSeconds
 
 export function initKudosServer() {
-  void loadFloating()
-  void loadCosmos()
-  void loadHerd()
+  void Promise.all([loadFloating(), loadCosmos(), loadHerd()]).then(() => { loaded = true })
 
   room.onMessage('cargoGet', (_data, context) => {
     if (!context || !loaded) return
@@ -288,6 +339,11 @@ export function initKudosServer() {
       const gifted = await topUpFreeCows()
       sendState(address, w, gifted ? `${KUDOS.freeCows} free cows are waiting in the CARGO BAY. Carry one to the launcher.` : '')
     })
+  })
+
+  room.onMessage('tutorialCatch', (_data, context) => {
+    if (!context || !loaded) return
+    void grantTutorialCow(context.from.toLowerCase())
   })
 
   room.onMessage('cowPickup', (_data, context) => {
@@ -306,6 +362,7 @@ export function initKudosServer() {
   })
 
   engine.addSystem((dt) => {
+    if (!loaded) return
     expireCarriers()
     raidIn -= dt
     if (raidIn <= 0) {

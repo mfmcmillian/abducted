@@ -37,3 +37,6 @@ If you cannot run installs, read the skills directly at [https://github.com/dece
 
 - Creator docs: [https://docs.decentraland.org](https://docs.decentraland.org)
 - AI-assisted workflow guide: [https://docs.decentraland.org/creator/scenes-sdk7/getting-started/vibe-coding](https://docs.decentraland.org/creator/scenes-sdk7/getting-started/vibe-coding)
+
+## Abducted V1 direction
+Read docs/V1-DIRECTION.md for the agreed creative direction. User confirmed this repository for the dome cleanup on 2026-11-23.
