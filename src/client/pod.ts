@@ -4,17 +4,20 @@ import {
   Entity,
   GltfContainer,
   LightSource,
+  MainCamera,
   Material,
   MaterialTransparencyMode,
   MeshRenderer,
   VisibilityComponent,
   Transform,
   TriggerArea,
-  triggerAreaEventsSystem
+  triggerAreaEventsSystem,
+  VirtualCamera
 } from '@dcl/sdk/ecs'
 import { Color3, Color4, Quaternion, Vector3 } from '@dcl/sdk/math'
 import { CENTER, LAUNCH_PAD } from '../layout'
 import { burstImpact, puffTrail } from './fx'
+import { boardingShot } from './pilotView'
 import { ROOT } from './root'
 import { attachLoop, playAt, playGlobal, SFX } from './sfx'
 import { zoomUi } from './ui'
@@ -25,6 +28,10 @@ import { zoomUi } from './ui'
  * with a force field, the ship's voice counts you down, the light inside builds to white and you
  * are transferred to the pasture. game.ts drives the phase: it calls seal() when the player steps
  * in, launch() when the charge is complete and release() when they come back.
+ *
+ * The pilot stands with their back to the hull, so their own camera would show them the back of the
+ * pod. From the seal to the flash the pod is filmed from the deck, in through the doorway
+ * (pilotView.ts boardingShot), and the flash covers the cut back to the pilot's eyes.
  */
 
 // Meshy model fit. The capsule is 1.08 wide x 1.9 tall, origin mid-height, bottom at y -0.953,
@@ -51,9 +58,13 @@ let ringLight: Entity
 let setHum: (v: number) => void = () => {}
 let onBoard: () => void = () => {}
 let flashLeft = 0
+let shotCamera: Entity
+let shotOn = false
 
 /** Whether the player is standing in the pod right now. */
 export const playerInPod = () => pod.inside
+/** Sealed, charging or gone up: from the moment it closes on a pilot until it is released again. */
+export const podBusy = () => pod.state !== 'open'
 
 export function createPod(board: () => void) {
   onBoard = board
@@ -88,6 +99,12 @@ export function createPod(board: () => void) {
   LightSource.create(ringLight, { active: true, color: GREEN, intensity: 250, range: 6, shadow: false, type: LightSource.Type.Point({}) })
   setHum = attachLoop(root, SFX.beamHum, 0.1)
   createDressing(root, yaw)
+
+  // The boarding shot's camera. It cuts in and out: the pilot was moved in the same moment, and a glide
+  // from wherever they were standing would go through the ship.
+  shotCamera = engine.addEntity()
+  Transform.create(shotCamera, { parent: ROOT, position: boardingShot(0).camera })
+  VirtualCamera.create(shotCamera, { defaultTransition: { transitionMode: VirtualCamera.Transition.Time(0) } })
 
   // Approach zone: the pod invites you once per visit.
   const near = engine.addEntity()
@@ -262,11 +279,39 @@ function setBeam(k: number) {
   }
 }
 
+function aimShot() {
+  const { camera, look } = boardingShot(pod.t / POD_CHARGE_SECONDS)
+  const t = Transform.getMutable(shotCamera)
+  t.position = camera
+  t.rotation = Quaternion.fromLookAt(camera, look)
+}
+
+/** Film the pod from the deck. Never takes a camera or a screen something else has. */
+function startShot() {
+  if (shotOn || zoomUi.active || MainCamera.getOrNull(engine.CameraEntity)?.virtualCameraEntity) return
+  shotOn = true
+  aimShot()
+  MainCamera.createOrReplace(engine.CameraEntity, { virtualCameraEntity: shotCamera })
+  // the dock and the tracker stand down for it, as for every other shot
+  zoomUi.active = true
+  zoomUi.hint = ''
+}
+
+function endShot() {
+  if (!shotOn) return
+  shotOn = false
+  // the camera goes back only if it is still ours: whatever took it meanwhile keeps it
+  if (MainCamera.getOrNull(engine.CameraEntity)?.virtualCameraEntity === shotCamera) MainCamera.createOrReplace(engine.CameraEntity, { virtualCameraEntity: undefined })
+  zoomUi.active = false
+  zoomUi.hint = ''
+}
+
 /** The player stepped in: seal the doorway and start the countdown. */
 export function sealPod() {
   if (pod.state !== 'open') return
   pod.state = 'charging'
   pod.t = 0
+  startShot()
   playAt(SFX.podSeal, podPoint(1.5), 0.9)
   playGlobal(SFX.podSecured, 1)
   playAt(SFX.beamCharge, podPoint(1.5), 0.7)
@@ -278,6 +323,7 @@ export function launchPod() {
   pod.t = 0
   flashLeft = 1
   zoomUi.white = 1
+  endShot() // under the white
   playGlobal(SFX.podLaunch, 1)
   playAt(SFX.lift, podPoint(1.5), 1)
   burstImpact(podPoint(1.4), GREEN, 1.6)
@@ -286,6 +332,7 @@ export function launchPod() {
 
 /** The player is back in the dome: reopen the pod. */
 export function releasePod(announce = true) {
+  endShot()
   if (pod.state === 'open') return
   pod.state = 'open'
   pod.t = 0
@@ -311,6 +358,11 @@ function podSystem(dt: number) {
     setHum(0.1 + breathe * 0.04)
   } else if (pod.state === 'charging') {
     const k = Math.min(1, pod.t / POD_CHARGE_SECONDS)
+    if (shotOn) {
+      // lost the camera to something else: let go of the screen too
+      if (MainCamera.getOrNull(engine.CameraEntity)?.virtualCameraEntity !== shotCamera) endShot()
+      else aimShot()
+    }
     // a slow swell only (no strobing: keep well under 3 Hz for photosensitive players)
     const swell = 0.5 + Math.sin(pod.t * 4) * 0.5
     inner.color = Color3.lerp(GREEN, WHITE, k * k)

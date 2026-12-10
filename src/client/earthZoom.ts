@@ -1,4 +1,5 @@
 import {
+  AudioSource,
   ColliderLayer,
   engine,
   Entity,
@@ -27,17 +28,20 @@ import {
 } from '@dcl/sdk/ecs'
 import { Color3, Color4, Quaternion, Vector3 } from '@dcl/sdk/math'
 import { CENTER, DOME_RADIUS, LAUNCH_PAD, VIDEO_URL } from '../layout'
-import { AERIAL_LIFT, CITY_POS, CITY_SCALE, COUNTRY_SCALE, EMBED, GROUND_Y, HOUSE_SCALE, ROAD_Z, ROOM_H, ROOM_POS, SET_SCALE, TERRAIN_LOCAL_Y, TOWN_EMBED_POS, TOWN_FULL_POS, TV_POS, TV_SCALE, TV_SCREEN, WINDOW_C } from './earthLayout'
+import { AERIAL_LIFT, CITY_POS, CITY_SCALE, COUNTRY_SCALE, DOOR_BASE, DOOR_H, DOOR_HINGE_X, DOOR_W, EMBED, GROUND_Y, HOUSE_SCALE, PORCH_Y, ROAD_Z, ROOM_H, ROOM_POS, SET_SCALE, TERRAIN_LOCAL_Y, TOWN_EMBED_POS, TOWN_FULL_POS, TV_POS, TV_SCALE, TV_SCREEN, WINDOW_C } from './earthLayout'
 import { EARTH_MODELS, EarthModel } from './earthManifest'
 import { burstExplosion, PALETTES, puffTrail, startFx } from './fx'
-import { launchPod, POD_CHARGE_SECONDS, releasePod, sealPod } from './pod'
+import { launchPod, podBusy, POD_CHARGE_SECONDS, releasePod, sealPod } from './pod'
 import { beginLeg, hidePlayerAt, Leg, legPos, spawnDouble, stepLeg, unhidePlayer } from './zoomActor'
 import { playAt, playGlobal, SFX } from './sfx'
 import { earthEntity, earthPosition, EARTH_SCALE, setEarthFrozen } from './space'
-import { toast, zoomUi } from './ui'
+import { flirUi, houseUi, hud, startUi, toast, zoomUi } from './ui'
+import { FLIR } from '../shared/batSignals'
 import { authorPath, Frame, Path, toWorld, townFrames } from './zoomPath'
 import { ROOT, toScene } from './root'
+import { room } from '../shared/messages'
 import { t as i18n } from './i18n'
+import { duckMusic } from './music'
 
 /**
  * Click the Earth: one continuous camera move from where you stand, out through the glass,
@@ -58,12 +62,14 @@ import { t as i18n } from './i18n'
  *
  * Purely client-side: a VirtualCamera entity moved along a spline every frame. The path itself
  * (keys, timing, spline, roll) is in zoomPath.ts; the numbers are in earthLayout.ts.
+ *
+ * The opening (client/startScreen.tsx) uses the last third of the same move by itself: the
+ * street, the house and the TV, with nobody beamed down. See startHouse below.
  */
 
 /** Static stays on the fitted screen this long before the TV changes channel (s). */
 const STATIC_HOLD = 0.6
-/** The dome music drops to this while the TV plays its copy of the video (dome.ts starts it at 0.8). */
-const MUSIC_VOLUME = 0.8
+/** The dome music drops to this while the TV plays its copy of the video (music.ts owns the volume). */
 const DUCKED_VOLUME = 0 // the room's music is cut while the TV plays; back on when we return to the dome
 /** How long we will sit on the screen waiting for the video to finish before giving up (s). */
 const MAX_HOLD = 15 * 60
@@ -74,6 +80,8 @@ let setRoot: Entity
 let roomRoot: Entity
 let aerialRoot: Entity
 let townRoot: Entity
+/** The front door's hinge (town-local); the panel hangs off it. */
+let doorHinge: Entity
 const PARK = Vector3.create(0, -400, 0) // where the countryside waits while we are in the street (set coords)
 
 /** Lights parented under the street set: LightSource range/intensity do not follow the parent's scale, so we do it. */
@@ -196,6 +204,17 @@ function buildSets() {
   // porch light: makes the picture window read as glass before we go through it
   light(town, Vector3.create(WINDOW_C.x, WINDOW_C.y + 0.6, WINDOW_C.z - 1.6), Color3.create(1, 0.85, 0.6), 220, 6, true)
   prop(town, 'house', 0, GROUND_Y, 0, HOUSE_SCALE, 180)
+  // the front door: a dark doorway over the painted one, and a panel with its picture on a hinge
+  const doorway = engine.addEntity()
+  Transform.create(doorway, { parent: town, position: Vector3.create(DOOR_BASE.x, DOOR_BASE.y + DOOR_H / 2, DOOR_BASE.z), scale: Vector3.create(DOOR_W, DOOR_H, 1) })
+  MeshRenderer.setPlane(doorway)
+  Material.setPbrMaterial(doorway, { albedoColor: Color4.create(0.07, 0.05, 0.04, 1), roughness: 1, metallic: 0, castShadows: false })
+  doorHinge = engine.addEntity()
+  Transform.create(doorHinge, { parent: town, position: Vector3.create(DOOR_HINGE_X, DOOR_BASE.y + DOOR_H / 2, DOOR_BASE.z - 0.04) })
+  const door = engine.addEntity()
+  Transform.create(door, { parent: doorHinge, position: Vector3.create(-DOOR_W / 2, 0, 0), scale: Vector3.create(DOOR_W, DOOR_H, 1) })
+  MeshRenderer.setPlane(door)
+  Material.setPbrMaterial(door, { texture: Material.Texture.Common({ src: 'images/earth-door.jpg' }), roughness: 0.7, metallic: 0 })
   prop(town, 'house-neighbour', -8.6, GROUND_Y, 1.5, 4.2, 180)
   prop(town, 'house-neighbour', 8.8, GROUND_Y, 1.2, 4.2, 180)
   prop(town, 'tree', -5.2, GROUND_Y, -4.2, 3.2)
@@ -308,6 +327,11 @@ interface Zoom {
   holdOffset: number
   /** seconds of hold left if the video events stop coming */
   holdLeft: number
+  /**
+   * Set when this is the opening and not the trip from the deck: the player's double standing in
+   * the living room, what to call when the TV's snow fills the view, and whether it has been.
+   */
+  opening: { inside: Entity; onTv: () => void; told: boolean; seated: boolean; walk: number; leg: Leg | null } | null
 }
 let zoom: Zoom | null = null
 
@@ -316,8 +340,26 @@ function setPlayerLocked(locked: boolean) {
   else if (InputModifier.has(engine.PlayerEntity)) InputModifier.deleteFrom(engine.PlayerEntity)
 }
 
+/** Scene metres. Anyone above this is at the pasture or on the way there (cargo.ts keeps the same line). */
+const DECK_CEILING = 30
+
+/**
+ * The trip to Earth starts from the deck, by a player who is doing nothing else. The Earth goes
+ * round under the pasture and nothing up there stops a click, so without this a beam press (or a
+ * click on the results screen with the cursor locked) that happened to have the planet under it
+ * took the pilot out of their round: down to the deck, into the pod and off to Earth.
+ */
+function canZoom(): boolean {
+  if (zoom || zoomUi.active || startUi.open || hud.mode !== 'hidden' || podBusy()) return false
+  if (MainCamera.getOrNull(engine.CameraEntity)?.virtualCameraEntity) return false
+  const player = Transform.getOrNull(engine.PlayerEntity)
+  return !!player && toScene(player.position).y < DECK_CEILING
+}
+/** Whether the planet can be clicked at the moment: it offers "Zoom to Earth" only when the trip can start. */
+let clickable = true
+
 function startZoom() {
-  if (zoom) return
+  if (!canZoom()) return
   if (!earthEntity()) return
   setEarthFrozen(true)
   const E = earthPosition()
@@ -328,16 +370,21 @@ function startZoom() {
   const pt = Transform.get(engine.PlayerEntity)
   const P = toScene(pt.position)
   hidePlayerAt(P)
-  const double = spawnDouble(ROOT, P, Quaternion.toEulerAngles(pt.rotation).y)
+  // The double stands on the deck. Clients do not agree on whether a player's position is at
+  // the feet or at the hips, and a double spawned at hip height floats until it starts walking.
+  const feet = Vector3.create(P.x, P.y < 1.3 ? 0 : P.y, P.z)
+  const double = spawnDouble(ROOT, feet, Quaternion.toEulerAngles(pt.rotation).y)
   const cam0 = Transform.get(engine.CameraEntity)
   const view = { cam: toScene(cam0.position), look: Vector3.add(toScene(cam0.position), Vector3.rotate(Vector3.Forward(), cam0.rotation)) }
-  zoom = { path, frames, swapT: path.key('swap').t, t: 0, end: path.end, phase: 'walk', double, stage: 0, leg: null, camFrom: view, camCur: view, blendT: 0, flash: 0, townDouble: null, porchDone: false, porchT: 0, flyT: 0, cloudsDone: false, windowDone: false, swapped: false, tvStarted: false, tvShowing: false, holdOffset: -1, holdLeft: 45 }
+  zoom = { path, frames, swapT: path.key('swap').t, t: 0, end: path.end, phase: 'walk', double, stage: 0, leg: null, camFrom: view, camCur: view, blendT: 0, flash: 0, townDouble: null, porchDone: false, porchT: 0, flyT: 0, cloudsDone: false, windowDone: false, swapped: false, tvStarted: false, tvShowing: false, holdOffset: -1, holdLeft: 45, opening: null }
   townEmbedded(true)
   const tr = Transform.getMutable(camera)
   tr.position = view.cam
   tr.rotation = Quaternion.fromLookAt(view.cam, view.look)
   MainCamera.createOrReplace(engine.CameraEntity, { virtualCameraEntity: camera })
   setPlayerLocked(true)
+  // a cow in hand waits out the trip: its carry clock stops (kudosServer.ts pauseCarry) and cargo.ts hides it
+  room.send('carryPause', { on: true })
   zoomUi.active = true
   zoomUi.white = 0
   zoomUi.hint = i18n('E to skip')
@@ -357,16 +404,187 @@ function finishZoom() {
   zoom = null
   MainCamera.createOrReplace(engine.CameraEntity, { virtualCameraEntity: undefined })
   setPlayerLocked(false)
+  room.send('carryPause', { on: false })
   setEarthFrozen(false)
   zoomUi.active = false
   zoomUi.hint = ''
+  flirUi.t = -1
+  flirSound(-1)
   zoomUi.white = 1 // fades out below
   toast(i18n('Back on the deck. Click the Earth any time to watch again.'), 6)
   townEmbedded(true)
   // the TV goes back to snow and the dome music comes back up
   VideoPlayer.getMutable(tvPlayer).playing = false
-  VideoPlayer.getMutable(videoEntity).volume = MUSIC_VOLUME
+  duckMusic(null)
   tune(staticPlayer)
+}
+
+// ---- the opening: the house, without the trip -------------------------------------------------
+
+/**
+ * The opening's walk (town-local): from the road, through the gap in the fence and up the porch
+ * steps to the front door. It starts under the camera, which is over the far side of the road
+ * looking at the house, so the double is not in the frame while it is being dressed: it walks into
+ * the shot from below, its back to us, and is whole in the frame by the time it is through the
+ * fence. The last point stands it back from the door, which opens outwards; then it goes in.
+ */
+const HOUSE_WALK = [
+  { at: Vector3.create(0.6, GROUND_Y, ROAD_Z - 0.1), speed: 0 },
+  { at: Vector3.create(0.25, GROUND_Y, -4.6), speed: 2.2 },
+  { at: Vector3.create(0.15, GROUND_Y, -4.42), speed: 1.4 }, // foot of the steps
+  { at: Vector3.create(0.05, PORCH_Y, -3.8), speed: 1.4 }, // top of them
+  { at: Vector3.create(0, PORCH_Y, -3.62), speed: 1.2 }
+]
+/** Through the doorway and out of sight behind it. */
+const HOUSE_IN = Vector3.create(DOOR_BASE.x, PORCH_Y, DOOR_BASE.z + 0.9)
+/** Seconds the door takes to swing open (or shut); the double sets off part way through. */
+const DOOR_SWING = 0.9
+/** How far the door opens, degrees: outwards, toward the street. */
+const DOOR_OPEN = -82
+/** Seconds the double is given to be dressed before it sets off. */
+const HOUSE_WAIT = 1.6
+/** Where the double stands in the living room, watching the TV (room coords): left of the coffee table. */
+const HOUSE_STAND = Vector3.create(-0.5, 0, 0.6)
+/** ...and where it is kept, dressed and out of sight, until the one outside has gone: under the floor and the lawn. */
+const HOUSE_WAITING = Vector3.create(HOUSE_STAND.x, -8, HOUSE_STAND.z)
+/**
+ * In from the hall (room coords): it comes in at the front of the room, on the front door's side,
+ * where the window does not see, and walks behind the sofa and round to its place, facing the TV
+ * on the last leg. It is under way before the camera reaches the window, so the camera follows it in.
+ */
+const HOUSE_ENTER = Vector3.create(1.2, 0, -2.0)
+const ROOM_WALK = [Vector3.create(-1.0, 0, -1.75), Vector3.create(-1.0, 0, -0.15), HOUSE_STAND]
+const ROOM_SPEED = 1.3
+
+/**
+ * The opening (houseUi.start): the camera is put over the road at the 'street' key of the same
+ * path the trip from the deck flies, with the street set already at full size. Nobody has been
+ * taken yet, so nobody is beamed down: the player's double walks up from the road, and when it
+ * is on its way to the window the camera follows it, over its head, in through the window and
+ * across the living room to the TV. There is only ever one of the player in the picture. The
+ * double that stands watching the TV is made at the start, so that it is dressed in time, but
+ * is kept under the floor; when the camera has passed over the head of the one outside (the
+ * 'window-out' key: it is below the frame by then), that one is removed and the one inside is
+ * put in its place in the room. The player's real avatar is on
+ * the ship, far behind the camera, and is not touched. `onTv` is called when the snow fills the
+ * view; the camera then stays on the screen until endHouse. Whoever starts it also ends it: no
+ * key is read here, nothing is locked and nothing but the camera is taken.
+ */
+function startHouse(onTv: () => void): boolean {
+  if (zoom || !earthEntity()) return false
+  setEarthFrozen(true)
+  const E = earthPosition()
+  const podTop = Vector3.create(LAUNCH_PAD.x, 13, LAUNCH_PAD.z)
+  const path = authorPath({ E, start: podTop, forward: Vector3.normalize(Vector3.subtract(E, podTop)) })
+  const frames = townFrames(E)
+  const flyT = path.key('street').t
+  const first = path.pose(flyT, 0)
+  const cam = toWorld(frames.full, first.q)
+  const view = { cam, look: Vector3.add(cam, first.dir) }
+  const inside = spawnDouble(roomRoot, HOUSE_WAITING, 0)
+  Transform.getMutable(inside).rotation = Quaternion.lookRotation(Vector3.normalize(Vector3.create(TV_SCREEN.x - HOUSE_STAND.x, 0, TV_SCREEN.z - HOUSE_STAND.z)), Vector3.Up())
+  zoom = { path, frames, swapT: path.key('swap').t, t: flyT, end: path.end, phase: 'porch', double: null, stage: 0, leg: null, camFrom: view, camCur: view, blendT: 0, flash: 0, townDouble: spawnDouble(townRoot, HOUSE_WALK[0].at, 0), porchDone: true, porchT: 0, flyT, cloudsDone: true, windowDone: true, swapped: true, tvStarted: false, tvShowing: false, holdOffset: -1, holdLeft: 45, opening: { inside, onTv, told: false, seated: false, walk: 0, leg: null } }
+  swingDoor(false, 0)
+  townEmbedded(false)
+  tune(staticPlayer)
+  if (Tween.has(camera)) Tween.deleteFrom(camera)
+  if (Tween.has(camRig)) Tween.deleteFrom(camRig)
+  Transform.getMutable(camRig).position = Vector3.Zero()
+  const tr = Transform.getMutable(camera)
+  tr.position = cam
+  tr.rotation = first.rotation
+  MainCamera.createOrReplace(engine.CameraEntity, { virtualCameraEntity: camera })
+  return true
+}
+
+/** Swing the front door open or shut over `seconds` (0: put it there), with its sound if it moves. */
+function swingDoor(open: boolean, seconds = DOOR_SWING) {
+  const tr = Transform.getMutable(doorHinge)
+  const to = Quaternion.fromEulerDegrees(0, open ? DOOR_OPEN : 0, 0)
+  if (Tween.has(doorHinge)) Tween.deleteFrom(doorHinge)
+  if (seconds <= 0) {
+    tr.rotation = to
+    return
+  }
+  Tween.create(doorHinge, { mode: Tween.Mode.Rotate({ start: Quaternion.create(tr.rotation.x, tr.rotation.y, tr.rotation.z, tr.rotation.w), end: to }), duration: seconds * 1000, easingFunction: open ? EasingFunction.EF_EASEOUTQUAD : EasingFunction.EF_EASEINQUAD })
+  tr.rotation = to
+  if (zoom) playAt(open ? SFX.doorOpen : SFX.doorClose, toWorld(zoom.frames.full, Vector3.create(DOOR_BASE.x, DOOR_BASE.y + 1, DOOR_BASE.z)), 0.8)
+}
+
+/**
+ * The double is through the door and out of sight: it goes, the door shuts behind it, and the one
+ * in the living room comes in from the hall, so the two are never both there.
+ */
+function goneIn(z: NonNullable<typeof zoom>) {
+  z.leg = null
+  if (z.townDouble) engine.removeEntity(z.townDouble)
+  z.townDouble = null
+  swingDoor(false)
+  const o = z.opening
+  if (!o || o.seated) return
+  o.seated = true
+  Transform.getMutable(o.inside).position = Vector3.clone(HOUSE_ENTER)
+  o.walk = 0
+  o.leg = beginLeg(o.inside, ROOM_WALK[0], ROOM_SPEED)
+}
+
+/** The opening was skipped: cut to the TV, with nothing left to say about it. */
+function houseToTv() {
+  const z = zoom
+  if (!z || !z.opening) return
+  if (z.townDouble) engine.removeEntity(z.townDouble)
+  z.townDouble = null
+  z.leg = null
+  z.opening.told = true
+  z.opening.seated = true
+  swingDoor(false, 0)
+  z.phase = 'hold'
+  z.t = STATIC_HOLD
+  const pose = z.path.pose(z.end, 1)
+  const tr = Transform.getMutable(camera)
+  tr.position = toWorld(z.frames.full, pose.q)
+  tr.rotation = pose.rotation
+}
+
+/** The opening is over: the doubles go, the street set goes back on the countryside and the player has their own camera again. */
+function endHouse() {
+  const z = zoom
+  if (!z || !z.opening) return
+  if (z.townDouble) engine.removeEntity(z.townDouble)
+  engine.removeEntity(z.opening.inside)
+  swingDoor(false, 0)
+  zoom = null
+  MainCamera.createOrReplace(engine.CameraEntity, { virtualCameraEntity: undefined })
+  setEarthFrozen(false)
+  townEmbedded(true)
+}
+
+/**
+ * What the tracker sounds like: a bed of lock-on beeps and static for as long as the overlay is
+ * up, and the operator saying the two captions that are his ("What am I seeing?", then the
+ * lock being lost). On its own two emitters so a skip can cut it off mid-word with the picture.
+ */
+let flirBed: Entity | undefined
+let flirVoice: Entity | undefined
+let flirHeard = -1
+function flirSound(t: number) {
+  if (t < 0 || t >= FLIR.seconds) {
+    if (flirHeard >= 0) for (const e of [flirBed, flirVoice]) if (e !== undefined && AudioSource.has(e)) AudioSource.getMutable(e).playing = false
+    flirHeard = -1
+    return
+  }
+  if (flirBed === undefined || flirVoice === undefined) {
+    flirBed = engine.addEntity()
+    flirVoice = engine.addEntity()
+    Transform.create(flirBed, { parent: ROOT })
+    Transform.create(flirVoice, { parent: ROOT })
+  }
+  if (flirHeard < 0) AudioSource.createOrReplace(flirBed, { audioClipUrl: SFX.flirBed, playing: true, loop: false, volume: 0.45, global: true })
+  const lines = FLIR.lines
+  const cues: [number, string][] = [[lines[3].at, SFX.flirWhat], [lines[4].at, SFX.flirLost]]
+  for (const [at, clip] of cues)
+    if (flirHeard < at && t >= at) AudioSource.createOrReplace(flirVoice, { audioClipUrl: clip, playing: true, loop: false, volume: 1, global: true })
+  flirHeard = t
 }
 
 const BLEND_T = 1.2
@@ -403,16 +621,25 @@ function system(dt: number) {
   const E = earthPosition()
   Transform.getMutable(setRoot).position = E
   Transform.getMutable(clickTarget).position = E
+  const open = canZoom()
+  if (open !== clickable) {
+    clickable = open
+    MeshCollider.setSphere(clickTarget, open ? ColliderLayer.CL_POINTER : ColliderLayer.CL_NONE)
+  }
 
   if (!zoom) {
     if (zoomUi.white > 0) zoomUi.white = Math.max(0, zoomUi.white - dt * 1.2)
     return
   }
   const z = zoom
-  if (inputSystem.isTriggered(InputAction.IA_PRIMARY, PointerEventType.PET_DOWN) && z.phase !== 'out') {
+  // (the opening is skipped by whoever is playing it: startScreen.tsx)
+  if (!z.opening && inputSystem.isTriggered(InputAction.IA_PRIMARY, PointerEventType.PET_DOWN) && z.phase !== 'out') {
     z.phase = 'out'
     z.t = 0
   }
+  // bat signal: the FLIR tracker rides the first seconds of the flight and goes with a skip
+  flirUi.t = z.phase === 'fly' && !z.porchDone ? z.t - FLIR.from : -1
+  flirSound(flirUi.t)
 
   if (z.phase === 'walk') {
     z.t += dt
@@ -477,6 +704,39 @@ function system(dt: number) {
     z.camCur = shot
     z.blendT += dt
     zoomUi.white = 0
+  } else if (z.phase === 'porch' && z.opening) {
+    // the opening: up from the road and the porch steps (HOUSE_WALK), the door swings open and the
+    // double goes in; the camera sets off as it crosses the doorway
+    z.porchT += dt
+    const dbl = z.townDouble!
+    const last = HOUSE_WALK.length - 1
+    if (z.stage === 0) {
+      if (z.porchT >= HOUSE_WAIT) {
+        z.stage = 1
+        z.leg = beginLeg(dbl, HOUSE_WALK[1].at, HOUSE_WALK[1].speed)
+      }
+    } else if (z.stage <= last) {
+      if (stepLeg(z.leg!, dt)) {
+        z.stage++
+        z.porchT = 0
+        z.leg = null
+        if (z.stage <= last) z.leg = beginLeg(dbl, HOUSE_WALK[z.stage].at, HOUSE_WALK[z.stage].speed)
+        else swingDoor(true)
+      }
+    } else if (!z.leg) {
+      if (z.porchT >= DOOR_SWING * 0.6) z.leg = beginLeg(dbl, HOUSE_IN, 1.4)
+    } else {
+      const there = stepLeg(z.leg, dt)
+      if (there || legPos(z.leg).z > DOOR_BASE.z) {
+        if (there) goneIn(z)
+        z.phase = 'fly'
+        z.t = z.flyT
+      }
+    }
+    const pose = z.path.pose(z.flyT, dt)
+    const cam = Transform.getMutable(camera)
+    cam.position = toWorld(z.frames.full, pose.q)
+    cam.rotation = pose.rotation
   } else if (z.phase === 'porch') {
     // dropped off on the lawn: beam down, walk up to the window, then the flight carries on inside
     z.porchT += dt
@@ -515,6 +775,17 @@ function system(dt: number) {
       z.leg = null
       playAt(SFX.lift, toWorld(z.frames.full, Vector3.create(WINDOW_C.x, GROUND_Y + 2, WINDOW_C.z - 5.5)), 0.6)
       return
+    }
+    if (z.opening) {
+      // the double finishes going in through the front door (goneIn), and the one inside walks into the
+      // living room; by the window at the latest the one outside has gone
+      if (z.leg && stepLeg(z.leg, dt)) goneIn(z)
+      if (!z.opening.seated && t >= z.path.key('window-out').t) goneIn(z)
+      const o = z.opening
+      if (o.leg && stepLeg(o.leg, dt)) {
+        o.walk++
+        o.leg = o.walk < ROOM_WALK.length ? beginLeg(o.inside, ROOM_WALK[o.walk], ROOM_SPEED) : null
+      }
     }
     const pose = z.path.pose(t, dt)
     const c = pose.white // clouds: the one white-out, on while the camera is inside the Earth's shell
@@ -555,18 +826,26 @@ function system(dt: number) {
     if (z.t >= z.end) {
       z.phase = 'hold'
       z.t = 0
-      zoomUi.hint = i18n('E to leave')
+      if (!z.opening) zoomUi.hint = i18n('E to leave')
     }
   } else if (z.phase === 'hold') {
     // the snow fills the view; then the TV changes channel and we sit through the film, or E
     z.t += dt
     if (zoomUi.white > 0) zoomUi.white = Math.max(0, zoomUi.white - dt * 4)
+    if (z.opening) {
+      // the opening: the snow stays on, and what is shown on the TV is drawn by whoever started this
+      if (!z.opening.told && z.t >= STATIC_HOLD) {
+        z.opening.told = true
+        z.opening.onTv()
+      }
+      return
+    }
     if (!z.tvStarted && z.t >= STATIC_HOLD) {
       z.tvStarted = true
       const tv = VideoPlayer.getMutable(tvPlayer)
       tv.playing = true
       tv.position = 0.001 * (tvPlays++ % 10) // a fresh value each time, so the seek is always sent
-      VideoPlayer.getMutable(videoEntity).volume = DUCKED_VOLUME
+      duckMusic(DUCKED_VOLUME)
     }
     const { offset, length } = videoInfo()
     if (!z.tvShowing) {
@@ -608,5 +887,8 @@ export function createEarthZoom(video: Entity) {
   videoEntity = video
   startFx()
   buildSets()
+  houseUi.start = startHouse
+  houseUi.toTv = houseToTv
+  houseUi.end = endHouse
   engine.addSystem(system)
 }

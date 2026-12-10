@@ -1,6 +1,8 @@
 import { AvatarBase, engine, PlayerIdentityData } from '@dcl/sdk/ecs'
 import { EnvVar, Storage } from '@dcl/sdk/server'
 import { upgradeRoom } from '../shared/upgrade'
+import { drawTickets, pickWeighted } from '../shared/crew'
+import { crewRank } from './kudosServer'
 
 // Stop a stalled HTTP call from keeping the draw/recovery locks forever.
 // A timed-out reward POST stays unresolved and is never sent again.
@@ -146,7 +148,10 @@ async function draw() {
       if (entrants.has(address) && (await availableRewards(address)).length > 0) candidates.push(address)
     }
     if (!candidates.length) { console.log('[Upgrade] Draw ' + slot + ': no eligible volunteers; entered=' + entrants.size); upgradeRoom.send('outcome', { text: 'No eligible volunteers this round. Use VOLUNTEER to enter the next scan.', empty: true }); status(undefined, 'No eligible volunteers this round.'); return }
-    const winner = candidates[Math.floor(Math.random() * candidates.length)]
+    // Kudos count here: every volunteer holds one ticket, plus one per crew rank (src/shared/crew.ts).
+    const tickets: number[] = []
+    for (const address of candidates) tickets.push(drawTickets(await crewRank(address).catch(() => 0)))
+    const winner = candidates[Math.max(0, pickWeighted(tickets, Math.random()))]
     const options = await availableRewards(winner)
     if (!present().has(winner) || !entrants.has(winner) || !options.length) { upgradeRoom.send('outcome', { text: 'Selected volunteer is no longer eligible. Next scan in five minutes.', empty: true }); return }
     // Uncertain delivery locks the event; never retry a potentially successful POST.

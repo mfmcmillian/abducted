@@ -11,7 +11,9 @@ async function scenario({owner=false,ownershipFails=false,rewardFails=false,expi
  const modules={
  '@dcl/sdk/ecs':{AvatarBase:{getOrNull:()=>missingName?null:({name:'Test Volunteer'})},engine:{getEntitiesWith:()=>noEntity?[]:[[1,{address:wallet,isGuest:false}]],addSystem:f=>sys=f},PlayerIdentityData:{},Transform:{getOrNull:()=>({position:{x:96,y:10,z:96}})}},
  '@dcl/sdk/server':{EnvVar:{get:async k=>env[k]},Storage:{get:async k=>saved.get(k),set:async(k,v)=>{saved.set(k,v);return true}}},
- '../shared/upgrade':{upgradeRoom:{onMessage:(n,f)=>handlers[n]=f,send:(n,d)=>sent.push({n,d})}}
+ '../shared/upgrade':{upgradeRoom:{onMessage:(n,f)=>handlers[n]=f,send:(n,d)=>sent.push({n,d})}},
+ '../shared/crew':{drawTickets:r=>1+r,pickWeighted:(t,roll)=>Math.min(t.length-1,Math.floor(roll*t.length))},
+ './kudosServer':{crewRank:async()=>0}
  }
  const context={exports:{},require:n=>modules[n],console:{log:()=>{}},Date:class extends Date { static now(){return now} },setTimeout:(f,ms)=>{if(ms===8000)f();return 1},clearTimeout:()=>{},Set,Map,Math,JSON,Number,fetch:async url=>{
   if(url.includes('/profiles/'))return {ok:true,json:async()=>({avatars:[{userId:wallet,name:'Test Volunteer'}]})}

@@ -2,7 +2,7 @@
  * The shared cosmos: one number for the whole World, the cows everyone has ever fed to the
  * black hole (`mass`). It only goes up, it survives restarts (scene storage), and it changes the
  * place for everybody: the hole grows, the light outside shifts, debris gathers, company arrives,
- * and Dale and Tammy's radio show gets new episodes.
+ * and the radio has more of the tapes.
  */
 export const COSMOS_TIERS = [0, 10, 30, 75, 150, 300, 600, 1200, 2500, 5000, 10000]
 

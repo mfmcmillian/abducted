@@ -1,0 +1,17 @@
+[
+  {
+    "name": "grey",
+    "prompt": "Original stylized cartoon little grey alien, head and shoulders bust, isolated game character prop. Comically oversized smooth bulbous bald head, two very large glossy black almond shaped eyes tilted upward, tiny slit mouth, two tiny nostril dots, no ears, deadpan blank expression, thin neck, narrow sloping bare shoulders. Friendly goofy meme creature, simple clean rounded shapes, readable silhouette. Facing front, symmetrical. Game ready low polygon asset.",
+    "texture": "Matte pale grey green alien skin with soft subtle mottling, glossy pure black eyes, no clothing, no text or lettering.",
+    "polycount": 8000,
+    "style": "sculpture",
+    "symmetry": "on"
+  },
+  {
+    "name": "crate-1947",
+    "prompt": "Weathered 1940s military wooden supply crate, isolated game prop. Closed rectangular box of rough pine planks, wider than tall, steel corner brackets, two riveted steel straps around it, rope handles on both short ends, nailed lid. Chunky readable shapes, slightly stylized. Blank sides, no text, no lettering, no numbers, no symbols. Game ready low polygon asset.",
+    "texture": "Sun bleached pale pine wood planks with dust and scuffs, dull dark gunmetal brackets and straps with light rust, rough hemp rope handles, no text or lettering or stencils.",
+    "polycount": 5000,
+    "style": "sculpture"
+  }
+]

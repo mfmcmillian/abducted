@@ -1,0 +1,16 @@
+[
+  { "name": "a-double", "voice": "HIGUfNOdjuWQwwapnTRW", "model": "eleven_v3", "stability": 0.5, "style": 0.6, "text": "[shouting] DOUBLE!" },
+  { "name": "a-triple", "voice": "HIGUfNOdjuWQwwapnTRW", "model": "eleven_v3", "stability": 0.5, "style": 0.6, "text": "[shouting] TRIPLE!" },
+  { "name": "a-quad", "voice": "HIGUfNOdjuWQwwapnTRW", "model": "eleven_v3", "stability": 0.5, "style": 0.6, "text": "[shouting] QUAD!" },
+  { "name": "a-full-herd", "voice": "HIGUfNOdjuWQwwapnTRW", "model": "eleven_v3", "stability": 0.5, "style": 0.6, "text": "[shouting] FULL HERD!" },
+
+  { "name": "b-double", "voice": "pNInz6obpgDQGcFmaJgB", "model": "eleven_v3", "stability": 0.5, "style": 0.6, "text": "[shouting] DOUBLE!" },
+  { "name": "b-triple", "voice": "pNInz6obpgDQGcFmaJgB", "model": "eleven_v3", "stability": 0.5, "style": 0.6, "text": "[shouting] TRIPLE!" },
+  { "name": "b-quad", "voice": "pNInz6obpgDQGcFmaJgB", "model": "eleven_v3", "stability": 0.5, "style": 0.6, "text": "[shouting] QUAD!" },
+  { "name": "b-full-herd", "voice": "pNInz6obpgDQGcFmaJgB", "model": "eleven_v3", "stability": 0.5, "style": 0.6, "text": "[shouting] FULL HERD!" },
+
+  { "name": "c-double", "voice": "GLSWsaquVBsIPLPPRi2s", "model": "eleven_v3", "stability": 0.5, "style": 0.6, "text": "[shouting] DOUBLE!" },
+  { "name": "c-triple", "voice": "GLSWsaquVBsIPLPPRi2s", "model": "eleven_v3", "stability": 0.5, "style": 0.6, "text": "[shouting] TRIPLE!" },
+  { "name": "c-quad", "voice": "GLSWsaquVBsIPLPPRi2s", "model": "eleven_v3", "stability": 0.5, "style": 0.6, "text": "[shouting] QUAD!" },
+  { "name": "c-full-herd", "voice": "GLSWsaquVBsIPLPPRi2s", "model": "eleven_v3", "stability": 0.5, "style": 0.6, "text": "[shouting] FULL HERD!" }
+]

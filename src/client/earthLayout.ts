@@ -22,6 +22,18 @@ export const HOUSE_SCALE = 4.6
 export const ROOM_POS = Vector3.create(-0.6, GROUND_Y + 0.04, 1.23) // room front wall lands on the house front wall (z = -0.97)
 export const WINDOW_C = Vector3.create(-2.14, GROUND_Y + 2.35, -0.97) // centre of the (open) picture window: see tools/cut-window.mjs
 export const ROOM_H = 3.2
+// The front door, under the porch roof. The model's door is only painted on, so the scene covers it
+// with a dark doorway and a panel that swings open (earthZoom.ts). Measured from orthographic renders
+// of models/earth/house.glb: door x -0.046..0.176, y -0.574..-0.090, its face at z 0.494 with the
+// knob proud to 0.53; porch floor y -0.578 out to z 0.82, two steps down to the lawn by z 0.96.
+// Model to town: x * HOUSE_SCALE, -z * HOUSE_SCALE, y up from the bbox bottom (-0.707).
+export const DOOR_W = 1.02
+export const DOOR_H = 2.23
+/** Bottom middle of the doorway; z is just proud of the knob. */
+export const DOOR_BASE = Vector3.create(0.3, GROUND_Y + 0.61, -2.45)
+/** The hinge is on the right as seen from the street; the knob is on the left. */
+export const DOOR_HINGE_X = DOOR_BASE.x + DOOR_W / 2
+export const PORCH_Y = GROUND_Y + 0.59
 // room coordinates (origin: room centre on the floor)
 export const TV_SCALE = 0.7
 export const TV_POS = Vector3.create(0.4, 0.6 + 0.811 * TV_SCALE, 1.75)

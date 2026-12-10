@@ -1,0 +1,79 @@
+[
+  {
+    "name": "farmhouse",
+    "prompt": "Old two storey American farmhouse from the 1940s, isolated game building. Tall narrow house with clapboard walls, a steep gable roof with shingles, a covered front porch with square posts and three steps, a brick chimney, tall sash windows on every wall, a panelled front door. Chunky readable shapes, slightly stylized, solid and simple. No ground, no base plate, no plants, no people, no text. Game ready low polygon asset.",
+    "texture": "Weathered white painted clapboard with peeling paint, dark grey shingle roof, red brick chimney, every window glowing warm yellow from lamps inside, dark green front door, grey porch boards, no text or lettering.",
+    "polycount": 9000,
+    "style": "sculpture"
+  },
+  {
+    "name": "barn",
+    "prompt": "Classic American gambrel roof barn with a tall round grain silo standing against one end, isolated game building. Vertical plank walls, big double sliding doors on the front standing half open, a small hayloft door under the roof peak, a domed metal cap on the silo, a small lean-to shed on one side. Chunky readable shapes, slightly stylized, solid and simple. No ground, no base plate, no plants, no animals, no text. Game ready low polygon asset.",
+    "texture": "Faded barn red planks with white trim round the doors, rusty corrugated metal roof, pale grey concrete stave silo with a dull metal dome, dark interior behind the open doors, no text or lettering.",
+    "polycount": 9000,
+    "style": "sculpture"
+  },
+  {
+    "name": "truck",
+    "prompt": "1940s American farm pickup truck, isolated game vehicle. Rounded cab, separate bulging fenders, two big round headlights, a tall upright grille, running boards, a wooden stake bed on the back, both cab doors standing wide open. Chunky readable shapes, slightly stylized. No ground, no base plate, no people, no text, no logos. Game ready low polygon asset.",
+    "texture": "Faded dusty farm green paint with rust on the fenders, dull chrome grille and bumper, both headlights lit bright warm white, worn grey wooden bed boards, black tires with cream hubs, no text or lettering or logos.",
+    "polycount": 9000,
+    "style": "sculpture"
+  },
+  {
+    "name": "tractor",
+    "prompt": "1950s vintage farm tractor, isolated game vehicle. Two very big ribbed rear wheels, two small front wheels close together, a long narrow engine hood with an upright exhaust pipe, a metal pan seat, a steering wheel on a long column, wide rear fenders. Chunky readable shapes, slightly stylized. No ground, no base plate, no driver, no text, no logos. Game ready low polygon asset.",
+    "texture": "Faded red paint with rust and dust, black rubber tires, cream wheel hubs, dull steel seat and exhaust, no text or lettering or logos.",
+    "polycount": 8000,
+    "style": "sculpture"
+  },
+  {
+    "name": "windmill",
+    "prompt": "Old American farm wind pump, isolated game prop. A tall four legged tapering tower built of thick steel angle bars with cross braces, a large round fan wheel of many flat blades at the top, a tail vane behind the wheel, a small wooden platform under the wheel, a ladder up one leg. Thick chunky members that read from far away, slightly stylized. No ground, no base plate, no text. Game ready low polygon asset.",
+    "texture": "Weathered galvanized grey steel with streaks of rust, dull silver fan blades with red tips, a faded red tail vane, grey wooden platform, no text or lettering.",
+    "polycount": 8000,
+    "style": "sculpture"
+  },
+  {
+    "name": "trough",
+    "prompt": "Long livestock water trough full to the brim with water, with a cast iron hand pump standing on a short plank platform at one end, isolated game prop. Oval galvanized steel stock tank with a rolled rim and ribs round its side, a tall pump with a long curved handle and a spout over the water. Chunky readable shapes, slightly stylized. No ground, no base plate, no animals, no text. Game ready low polygon asset.",
+    "texture": "Dull galvanized steel with water stains and rust, dark still water, black cast iron pump with worn edges, grey weathered planks, no text or lettering.",
+    "polycount": 4000,
+    "style": "sculpture"
+  },
+  {
+    "name": "oak",
+    "prompt": "Huge old oak tree, isolated game prop. A very thick gnarled trunk with spreading roots, heavy low branches, and a broad rounded canopy made of big dense solid clumps of leaves. Chunky readable shapes, stylized, solid foliage with no loose leaves and no thin twigs. No ground, no base plate, no text. Game ready low polygon asset.",
+    "texture": "Dark furrowed brown bark, deep green summer leaves with lighter green highlights on the top of each clump, no text.",
+    "polycount": 8000,
+    "style": "sculpture"
+  },
+  {
+    "name": "poplar",
+    "prompt": "Tall slim poplar tree of the kind planted in rows as a farm windbreak, isolated game prop. A straight trunk and a narrow column of dense foliage tapering to a point, made of solid clumps of leaves. Chunky readable shapes, stylized, solid foliage with no loose leaves and no thin twigs. No ground, no base plate, no text. Game ready low polygon asset.",
+    "texture": "Grey brown bark, dark green leaves with lighter green highlights on one side, no text.",
+    "polycount": 4000,
+    "style": "sculpture"
+  },
+  {
+    "name": "scarecrow",
+    "prompt": "Farm scarecrow on a wooden cross pole, isolated game prop. A burlap sack head stuffed with straw with a stitched smile and button eyes, a floppy wide straw hat, a baggy plaid shirt with arms held straight out along the crossbar, straw sticking out of the sleeves and collar, patched overalls hanging loose, the pole going straight down below the legs. Chunky readable shapes, slightly stylized, friendly and not frightening. No ground, no base plate, no birds, no text. Game ready low polygon asset.",
+    "texture": "Tan burlap sack with dark stitching, pale yellow straw, faded red and cream plaid shirt, worn blue denim overalls with patches, weathered grey wooden pole, no text or lettering.",
+    "polycount": 5000,
+    "style": "sculpture"
+  },
+  {
+    "name": "hay-bale",
+    "prompt": "A single large round hay bale lying on its curved side, isolated game prop. A tightly rolled cylinder of straw with a spiral pattern on its two flat ends, bound round with a few bands of twine, a little loose straw at the edges. Chunky readable shape, slightly stylized. No ground, no base plate, no text. Game ready low polygon asset.",
+    "texture": "Golden yellow dry straw with darker brown weathered patches, pale twine bands, no text.",
+    "polycount": 2500,
+    "style": "sculpture"
+  },
+  {
+    "name": "power-pole",
+    "prompt": "Old wooden utility pole with a farm yard light, isolated game prop. A tall straight round timber pole, one wooden crossarm near the top with four glass insulators, and a curved gooseneck metal arm holding a round enamel lamp shade with a bulb under it. Thick chunky members that read from far away, slightly stylized. No wires, no ground, no base plate, no text. Game ready low polygon asset.",
+    "texture": "Dark creosote brown weathered timber, pale green glass insulators, dull green enamel lamp shade white inside, the bulb glowing bright warm yellow, no text or lettering.",
+    "polycount": 3000,
+    "style": "sculpture"
+  }
+]

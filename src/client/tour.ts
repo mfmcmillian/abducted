@@ -1,15 +1,15 @@
 import { AudioSource, engine, Entity, InputAction, InputModifier, inputSystem, MainCamera, PointerEventType, Transform, VirtualCamera } from '@dcl/sdk/ecs'
 import { Quaternion, Vector3 } from '@dcl/sdk/math'
-import { CARGO_BAY, CENTER, LAUNCH_PAD, LAUNCHER, LEADERBOARD, SPAWN } from '../layout'
+import { CARGO_BAY, CENTER, GREETER, LAUNCH_PAD, LAUNCHER, LEADERBOARD } from '../layout'
 import { ROOT } from './root'
 import { t } from './i18n'
 import { earthPosition } from './space'
-import { toast, zoomUi } from './ui'
+import { subtitle, toast, zoomUi } from './ui'
 
 /**
- * The ship's tour: click the greeter cow and the camera glides from station to station while the
- * ship explains why it is here (the black hole is hungry), what it came for (cows) and what went
- * wrong (the couple). Scripted camera on a VirtualCamera parented to ROOT, voice lines in
+ * The ship's tour: the camera glides from station to station while the
+ * ship explains why it is here (the black hole is hungry), what it came for (cows) and what to do
+ * about arrivals that are not cattle (report them). Scripted camera on a VirtualCamera parented to ROOT, voice lines in
  * sounds/tour-*.mp3 (ElevenLabs, alien-processed), subtitles via toast. E skips the whole thing.
  */
 
@@ -34,7 +34,8 @@ function stop(pose: { cam: Vector3; look: Vector3 }, drift: Vector3, index: numb
   return { ...pose, drift, voice: `sounds/tour-${String(index).padStart(2, '0')}.mp3`, text, seconds }
 }
 
-const COW = Vector3.create(SPAWN.x + 5, 0, SPAWN.z + 3)
+/** the tour starts and ends on the crew guide by the door */
+const COW = GREETER
 
 function buildStops(): Stop[] {
   const earth = earthPosition()
@@ -103,6 +104,7 @@ function endTour() {
   setPlayerLocked(false)
   zoomUi.active = false
   zoomUi.hint = ''
+  subtitle('')
   toast(t('Click the cow any time for the tour again.'), 5)
 }
 
@@ -127,7 +129,7 @@ function tourSystem(dt: number) {
     if (!z.said) {
       z.said = true
       AudioSource.createOrReplace(voice, { audioClipUrl: s.voice, playing: true, loop: false, volume: 1, global: true })
-      toast(t(s.text), s.seconds + PAUSE + 0.5)
+      subtitle(t(s.text), s.seconds + PAUSE + 0.5)
     }
     if (k >= 1) {
       z.from = { cam, look }

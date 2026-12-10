@@ -7,204 +7,98 @@
   "episodes": [
     {
       "id": "ep1",
-      "title": "01 / Roadside",
+      "title": "01 / South field",
       "tier": 0,
       "lines": [
-        [
-          "dale",
-          "[quietly] Tammy, stay in the truck.",
-          0.8
-        ],
-        [
-          "dale",
-          "I'm recording this for Erwin. We're at his south field. The fence is still up. All the cattle are gone. There's no tracks by the gate.",
-          0.4
-        ],
-        [
-          "tammy",
-          "Dale. Get in.",
-          0.15
-        ],
-        [
-          "dale",
-          "Hang on. Somebody's calling from the ditch.",
-          0.35
-        ],
-        [
-          "tammy",
-          "[quietly] That's my voice. Get in the truck.",
-          0.05
-        ]
+        ["tammy", "This is Tammy Pruitt, and that's Dale. If the county says we went to my sister's, we didn't.", 0.5],
+        ["dale", "We saw a light over the south field and drove out to it. That's the whole of what we did wrong.", 0.6],
+        ["tammy", "It took the truck up with us in it. There's two of them. Grey. The tall one looked at Dale and said, that is not a cow.", 0.4],
+        ["dale", "He seemed put out about it.", 0.6],
+        ["tammy", "They're stuck. Their engine fell in on itself and it's a black hole now. It has to be fed before it'll let them go home.", 0.5],
+        ["dale", "It eats cows.", 0.6],
+        ["tammy", "They said they'd set us down in the morning. Dale asked if they needed a hand.", 0.7],
+        ["dale", "Well. They did.", 0.1]
       ]
     },
     {
       "id": "ep2",
-      "title": "02 / Inventory",
+      "title": "02 / Day two",
       "tier": 1,
       "lines": [
-        [
-          "tammy",
-          "It's Tuesday. I think. They've put our things in a room. Dale's jacket. The keys. That little radio from the kitchen.",
-          0.45
-        ],
-        [
-          "tammy",
-          "I wrote down what was missing. Then I found the list already in the drawer. Same spelling mistake. I always put two Ls in calendar.",
-          0.9
-        ],
-        [
-          "tammy",
-          "Dale says I must have done it yesterday. He won't look at the date.",
-          0.5
-        ],
-        [
-          "tammy",
-          "[quietly] I'm putting this under the radio. If there's another one here tomorrow, don't move it.",
-          0.1
-        ]
+        ["dale", "Day two. You go up in the pod and beam the cows.", 0.3],
+        ["dale", "Then you carry them across the deck, one at a time, and fire them at the hole.", 0.4],
+        ["dale", "Ten kudos a cow.", 0.5],
+        ["tammy", "I asked the short one what a kudo is. He said it's the crew's respect. I asked what it buys. He went and asked the tall one.", 0.6],
+        ["dale", "A suit, Tammy. Save enough and you get a suit like theirs.", 0.6],
+        ["tammy", "I've carried thirty-one cows. Dale's carried more. The two of them haven't carried any. I've been counting.", 0.5, "I've carried 31 cows. Dale's carried more. The two of them haven't carried any. I've been counting."],
+        ["dale", "They can't bend in the suits.", 0.6],
+        ["tammy", "That's what they said.", 0.1]
       ]
     },
     {
       "id": "ep3",
-      "title": "03 / Return Channel",
+      "title": "03 / Front pages",
       "tier": 2,
       "lines": [
-        [
-          "dale",
-          "Return channel three. Testing. They said we'd hear the house phone when it connected.",
-          1.2
-        ],
-        [
-          "tammy",
-          "[quietly] What did you hear?",
-          0.2
-        ],
-        [
-          "dale",
-          "You. Asking me to open the front door.",
-          0.6
-        ],
-        [
-          "tammy",
-          "I was here.",
-          0.3
-        ],
-        [
-          "dale",
-          "I know. I could see you through the glass.",
-          1
-        ],
-        [
-          "dale",
-          "I've pulled the cable. I'm leaving it out. Don't let them reconnect it.",
-          0.1
-        ]
+        ["tammy", "You fire them and they float out there in a line till the hole comes round. Then they're gone.", 0.5],
+        ["dale", "You feel it coming. Everything loose on the deck slides that way.", 0.5],
+        ["tammy", "The cows don't fight it. There's one with a torn ear I'd swear has been up four times.", 0.8],
+        ["tammy", "They keep a wall of newspapers. Our paper. Cows gone missing off the front page, back to eighteen fifty-one.", 0.5, "They keep a wall of newspapers. Our paper. Cows gone missing off the front page, back to 1851."],
+        ["dale", "I asked the tall one if they'd been stuck here since eighteen fifty-one. He said he'd have to check.", 0.6, "I asked the tall one if they'd been stuck here since 1851. He said he'd have to check."],
+        ["tammy", "People have written in the margins. It's never the same handwriting twice.", 0.4],
+        ["dale", "Lot of crew, over the years.", 0.7],
+        ["tammy", "One of them dots her i's with hearts.", 0.1]
       ]
     },
     {
       "id": "ep4",
-      "title": "04 / Television",
+      "title": "04 / Excuse me",
       "tier": 3,
       "lines": [
-        [
-          "tammy",
-          "The television's showing our living room again. There's a cup on the table. Dale broke that cup in March.",
-          0.5
-        ],
-        [
-          "tammy",
-          "I've been watching the window. A car goes past, then a man with a dog. Same car. Same man. Every forty seconds.",
-          1
-        ],
-        [
-          "tammy",
-          "[quietly] Someone's in Dale's chair now. I can't see their face.",
-          0.7
-        ],
-        [
-          "tammy",
-          "They've picked up the remote.",
-          1.4
-        ],
-        [
-          "tammy",
-          "Dale? It changed the channel in here.",
-          0.05
-        ]
+        ["dale", "I got a gold one. They go gold for a second, some of them, and if your beam's on it right then, it stays gold.", 0.4],
+        ["dale", "Fifty kudos. The tall one clapped. Whole arms, like a man in oven mitts.", 0.6],
+        ["tammy", "The short one sneezed while Dale was showing off. Inside the helmet. Then he said, excuse me.", 0.5],
+        ["dale", "Could be that means something else to them.", 0.5],
+        ["tammy", "Then he said, oh, shoot. Then he made a buzzing noise and walked off.", 0.8],
+        ["tammy", "I heard a zipper, Dale.", 0.5],
+        ["dale", "I didn't hear a zipper.", 0.5],
+        ["tammy", "You were looking at your cow.", 0.1]
       ]
     },
     {
       "id": "ep5",
-      "title": "05 / Open Microphone",
+      "title": "05 / Fifty kudos",
       "tier": 4,
       "lines": [
-        [
-          "dale",
-          "Leave the music on. Come over here.",
-          0.4
-        ],
-        [
-          "tammy",
-          "Did you get it?",
-          0.2
-        ],
-        [
-          "dale",
-          "The recording from the truck. Listen to the bit before the light comes down. There's somebody breathing right by the microphone.",
-          0.5
-        ],
-        [
-          "tammy",
-          "That's you.",
-          0.4
-        ],
-        [
-          "dale",
-          "I'm outside. You can see me through the windscreen.",
-          1
-        ],
-        [
-          "tammy",
-          "Turn it off.",
-          0.2
-        ],
-        [
-          "dale",
-          "I'm trying. The button's not—",
-          0.05
-        ]
+        ["tammy", "You can call the hole, if you don't want to wait on it. It costs fifty kudos.", 0.5],
+        ["tammy", "So they pay us in respect to feed it, and we pay the respect back to feed it sooner.", 0.6],
+        ["dale", "It pays double when you call it.", 0.5],
+        ["tammy", "Dale's called it twice today.", 0.6],
+        ["dale", "And that put us over. They measured us for the suits.", 0.5],
+        ["tammy", "With a tape measure from the feed store. It's got the store's phone number on it.", 0.7],
+        ["tammy", "Mine's not new. There's names inked inside the collar. Four of them, crossed out.", 0.5],
+        ["dale", "What's under them?", 0.7],
+        ["tammy", "[quietly] Mine. In pencil.", 0.1]
       ]
     },
     {
       "id": "ep6",
-      "title": "06 / Unlabelled",
+      "title": "06 / The card",
       "tier": 5,
       "lines": [
-        [
-          "tammy",
-          "[quietly] I've got the return pod open. There's a road outside. I can smell rain. I'm leaving this here in case it closes.",
-          0.8
-        ],
-        [
-          "tammy",
-          "Dale's by the truck. He's waving me over.",
-          1.2
-        ],
-        [
-          "tammy",
-          "There's someone in the passenger seat.",
-          0.9
-        ],
-        [
-          "dale",
-          "[quietly] Tammy, stay in the truck.",
-          1.6
-        ],
-        [
-          "tammy",
-          "[whispers] I'm not in the truck.",
-          0.05
-        ]
+        ["tammy", "The tall one took his head off tonight. Dale knew him.", 0.5],
+        ["dale", "He sold me the tractor. We went to his funeral, Tammy. Closed casket.", 0.7],
+        ["tammy", "Six years he's been up here. There's nobody from anywhere else, and there never was.", 0.4],
+        ["tammy", "It's whoever got taken last, in the suits, reading off a card.", 0.6],
+        ["dale", "The hole's real, though.", 0.4],
+        ["tammy", "The hole's real. Nobody knows what it is.", 0.4],
+        ["tammy", "The being stranded, the going home, the kudos. That's the con. It keeps somebody carrying the cows.", 0.6],
+        ["tammy", "And you don't go home till the next two are carrying. He went down in the pod an hour ago. He left us the card.", 0.8],
+        ["dale", "[flatly, reading aloud] We are stranded. The hole must be fed. That is not a cow. Hold still.", 0.5],
+        ["tammy", "Flatter. You sound like you.", 0.6],
+        ["dale", "[in a slow robotic monotone] That is not a cow.", 0.9],
+        ["tammy", "[quietly] Dale. There's somebody at the fence, looking up.", 0.7],
+        ["dale", "They'll do.", 0.1]
       ]
     }
   ]

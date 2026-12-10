@@ -1,0 +1,5 @@
+[
+  { "name": "play", "sfx": "pressing the big play key on an old portable cassette tape recorder: one firm plastic mechanical clunk, then the tape motor starts with a faint whir, close microphone, no music, no voice", "seconds": 1.5 },
+  { "name": "stop", "sfx": "pressing the stop key on an old cassette tape recorder: one sharp mechanical clack as the play key springs back up, close microphone, no music, no voice", "seconds": 1 },
+  { "name": "shelf", "sfx": "a few plastic cassette tapes in their cases slid and rattled across a wooden workbench by hand, close microphone, short, no music, no voice", "seconds": 1.2 }
+]

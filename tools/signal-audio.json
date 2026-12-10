@@ -1,0 +1,17 @@
+[
+  { "name": "archive-1", "voice": "SAz9YHcvj6GT2YYXdXww", "model": "eleven_v3", "stability": 0.5, "style": 0.2, "text": "Archive entry one. Crate recovered nineteen forty-seven, New Mexico desert. Contents: one weather balloon." },
+  { "name": "archive-2", "voice": "SAz9YHcvj6GT2YYXdXww", "model": "eleven_v3", "stability": 0.5, "style": 0.2, "text": "Archive entry two. Correction. Contents: not a weather balloon. Disregard entry one." },
+  { "name": "archive-3", "voice": "SAz9YHcvj6GT2YYXdXww", "model": "eleven_v3", "stability": 0.5, "style": 0.2, "text": "Archive entry three. No crate was recovered in nineteen forty-seven. Disregard this crate." },
+  { "name": "archive-4", "voice": "SAz9YHcvj6GT2YYXdXww", "model": "eleven_v3", "stability": 0.5, "style": 0.2, "text": "Archive entry four. Crash retrieval is not a function of this ship. Contents: cattle feed." },
+  { "name": "archive-5", "voice": "SAz9YHcvj6GT2YYXdXww", "model": "eleven_v3", "stability": 0.5, "style": 0.2, "text": "Archive entry five. Entries one to four are missing. Do not open the crate. Continue loading." },
+  { "name": "archive-sealed", "voice": "SAz9YHcvj6GT2YYXdXww", "model": "eleven_v3", "stability": 0.5, "style": 0.2, "text": "Further entries are sealed. Feed the black hole to declassify them." },
+  { "name": "disclosure-postponed", "voice": "SAz9YHcvj6GT2YYXdXww", "model": "eleven_v3", "stability": 0.5, "style": 0.2, "text": "Attention all crew. The disclosure briefing has been postponed. New date: two weeks from now. No reason was given." },
+  { "name": "flir-what", "voice": "KnmrShnMGV2mPXJZSH8v", "stability": 0.35, "style": 0.45, "text": "What am I seeing?" },
+  { "name": "flir-lost", "voice": "KnmrShnMGV2mPXJZSH8v", "stability": 0.4, "style": 0.3, "text": "Lock lost. Logging it as nothing." },
+  { "name": "flir-bed", "sfx": "military aircraft infrared targeting pod, quiet electronic lock-on beeps over soft cockpit radio static", "seconds": 8 },
+  { "name": "grey-giggle", "sfx": "small cartoon alien creature mischievous high pitched giggle, short and cute", "seconds": 1.5 },
+  { "name": "golden", "sfx": "bright magical golden shimmer chime, sparkling reward pickup, short", "seconds": 1.5 },
+  { "name": "day-done", "sfx": "short triumphant science fiction fanfare stinger, synth brass and bells, mission accomplished", "seconds": 3 },
+  { "name": "rank-up", "sfx": "ascending synth arpeggio level up sting, clean and bright, science fiction", "seconds": 2 },
+  { "name": "hole-call", "sfx": "deep spaceship warning klaxon, two slow pulses with a low rumble underneath", "seconds": 3 }
+]

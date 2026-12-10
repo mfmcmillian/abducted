@@ -1,0 +1,11 @@
+[
+  { "name": "line-1", "voice": "pqHfZKP75CvOlQylNhV4", "stability": 0.55, "style": 0.2, "text": "Antrom Valley. Cattle are going missing at night." },
+  { "name": "line-2", "voice": "pqHfZKP75CvOlQylNhV4", "stability": 0.55, "style": 0.2, "text": "Some people go out to look. Not all of them come back." },
+  { "name": "line-3", "voice": "pqHfZKP75CvOlQylNhV4", "stability": 0.55, "style": 0.2, "text": "A ship is taking the cows, and feeding them to a black hole. They appear to be enjoying it." },
+  { "name": "line-4", "voice": "pqHfZKP75CvOlQylNhV4", "stability": 0.55, "style": 0.2, "text": "The county office says to stay indoors." },
+  { "name": "line-5", "voice": "pqHfZKP75CvOlQylNhV4", "stability": 0.55, "style": 0.2, "text": "Local resident returned again. Says they are going back out." },
+  { "name": "stamp", "sfx": "loud office rubber stamp slammed hard onto a document on a wooden desk, close microphone, one punchy thump", "seconds": 1.5 },
+  { "name": "slide", "sfx": "old slide projector advancing to the next slide, one single mechanical clunk and click", "seconds": 1 },
+  { "name": "morning", "sfx": "quiet suburban street on a sunny morning, birdsong, a light breeze in the trees, no traffic, no voices, no music", "seconds": 12 },
+  { "name": "paper", "sfx": "thick folded newspaper slapped down onto a wooden table, close microphone, one crisp paper smack", "seconds": 1.5 }
+]

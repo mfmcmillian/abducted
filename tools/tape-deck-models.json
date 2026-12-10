@@ -1,0 +1,23 @@
+[
+  {
+    "name": "tape-recorder",
+    "prompt": "Worn 1970s portable shoebox cassette tape recorder, isolated game prop, lying flat. Low rectangular black and silver plastic body, a round perforated speaker grille on the left of the top face, a cassette door with a clear window on the right of the top face, a row of five chunky piano key buttons along the front edge, one of them red, a fold down carry handle on the back edge, a small built in microphone grille. Chunky readable shapes, slightly stylized, human made consumer electronics, not alien. No text, no lettering, no logos. Game ready low polygon asset.",
+    "texture": "Scuffed matte black plastic with brushed aluminium trim, silver speaker grille, one red record key and four grey keys, smoky clear cassette window, dust and wear on the corners, a strip of masking tape on the lid, no text or lettering or logos.",
+    "polycount": 8000,
+    "style": "sculpture"
+  },
+  {
+    "name": "tape-bench",
+    "prompt": "Old farm workbench, isolated game prop. Sturdy rectangular wooden work table, thick plank top wider than deep, four square timber legs, a low plank shelf between the legs, a single shallow drawer under the top with a metal pull, diagonal braces on the back. Chunky readable shapes, slightly stylized. Empty top, nothing on it. No text, no lettering. Game ready low polygon asset.",
+    "texture": "Weathered grey brown barn wood with paint drips, oil stains and ring marks on the top, dull steel drawer pull and nail heads, no text or lettering.",
+    "polycount": 5000,
+    "style": "sculpture"
+  },
+  {
+    "name": "cassette",
+    "prompt": "A single compact audio cassette tape, isolated game prop, lying flat. Thin rectangular plastic shell with two round reel hubs visible through a small clear window in the middle, five small screws, a blank paper label across the upper half of the face, a strip of blank masking tape stuck on the label. Chunky readable shapes, slightly stylized. No text, no lettering, no logos. Game ready low polygon asset.",
+    "texture": "Cream white plastic cassette shell, off white blank paper label, a strip of yellowed blank masking tape, dark brown tape and white reel hubs behind a clear window, tiny steel screws, light scuffs, no text or lettering or logos.",
+    "polycount": 2500,
+    "style": "sculpture"
+  }
+]

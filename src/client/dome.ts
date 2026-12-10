@@ -1,6 +1,8 @@
 import { startOnboarding, createOnboardingGuide } from './onboarding'
+import { startUi } from './ui'
 import {
   Animator,
+  AvatarShape,
   ColliderLayer,
   engine,
   Entity,
@@ -9,6 +11,7 @@ import {
   InputAction,
   LightSource,
   Material,
+  MeshCollider,
   MeshRenderer,
   pointerEventsSystem,
   TextureFilterMode,
@@ -19,8 +22,9 @@ import {
   VideoState
 } from '@dcl/sdk/ecs'
 import { Color3, Color4, Quaternion, Vector3 } from '@dcl/sdk/math'
-import { CENTER, DOME_CAP, DOME_WALL, SPAWN, VIDEO_URL } from '../layout'
-import { moo } from './sfx'
+import { CENTER, COSTUME_URNS, DOME_CAP, DOME_WALL, GREETER, SPAWN, VIDEO_URL } from '../layout'
+import { crewSays } from './crewCast'
+import { playGlobal, SFX } from './sfx'
 import { music } from './music'
 import { ROOT } from './root'
 import { t } from './i18n'
@@ -241,30 +245,70 @@ export function createApexUfo(): Entity {
   return ufo
 }
 
-/** Fan-favourite cow, standing by the door and greeting whoever walks in. */
-export function createHeroCow(): Entity {
+const BASE_AVATAR = 'urn:decentraland:off-chain:base-avatars'
+/**
+ * What the guide wears until the server has said which wearable the green crew suit is
+ * (client/crewCast.ts dressCrew), and for good if it never does: one of the four costumes
+ * (layout.ts COSTUME_URNS), 0 the red one, "Now I'm Earth's ambassador."
+ */
+const GREETER_SUIT = 0
+/** seconds between the guide's waves */
+const WAVE_EVERY = 9
+
+/**
+ * The crew guide: the green one of the crew (src/shared/crewCast.ts), standing by where players
+ * arrive under the yellow exclamation mark (onboarding.ts). Click it for HOW TO PLAY; once the
+ * player has fired a cow it has a line of its own for each chapter instead, and HOW TO PLAY is
+ * on the dock. It used to be a cow, which read as cargo to be carried off rather than as someone
+ * to ask.
+ */
+export function createGreeter(): Entity {
   createOnboardingGuide()
-  const cow = engine.addEntity()
-  Transform.create(cow, { parent: ROOT,
-    position: Vector3.create(SPAWN.x + 5, 0, SPAWN.z + 3),
-    rotation: Quaternion.fromEulerDegrees(0, -120, 0),
-    scale: Vector3.create(2, 2, 2)
-  })
-  GltfContainer.create(cow, {
-    src: 'models/cow.glb',
-    visibleMeshesCollisionMask: ColliderLayer.CL_PHYSICS | ColliderLayer.CL_POINTER,
-    invisibleMeshesCollisionMask: ColliderLayer.CL_NONE
+  const guide = engine.addEntity()
+  // an avatar looks along its own +Z: turned to face whoever has just arrived
+  const yaw = (Math.atan2(SPAWN.x - GREETER.x, SPAWN.z - GREETER.z) * 180) / Math.PI
+  Transform.create(guide, { parent: ROOT, position: Vector3.clone(GREETER), rotation: Quaternion.fromEulerDegrees(0, yaw, 0) })
+  AvatarShape.create(guide, {
+    id: 'crew-guide',
+    name: 'Crew Guide',
+    bodyShape: `${BASE_AVATAR}:BaseMale`,
+    wearables: [COSTUME_URNS[GREETER_SUIT], `${BASE_AVATAR}:eyes_00`, `${BASE_AVATAR}:eyebrows_00`, `${BASE_AVATAR}:mouth_00`],
+    emotes: [],
+    skinColor: { r: 0.45, g: 0.85, b: 0.5 },
+    hairColor: { r: 0.1, g: 0.1, b: 0.12 },
+    eyeColor: { r: 0.1, g: 0.1, b: 0.1 },
+    expressionTriggerId: 'wave',
+    expressionTriggerTimestamp: 1
   })
 
+  // An avatar has no collider of its own: an invisible pillar takes the click and keeps players from walking through it.
+  const hit = engine.addEntity()
+  Transform.create(hit, { parent: ROOT, position: Vector3.create(GREETER.x, 1.1, GREETER.z), scale: Vector3.create(1.1, 2.2, 1.1) })
+  MeshCollider.setBox(hit, ColliderLayer.CL_POINTER | ColliderLayer.CL_PHYSICS)
   pointerEventsSystem.onPointerDown(
-    { entity: cow, opts: { button: InputAction.IA_POINTER, hoverText: 'Start here / get help', maxDistance: 10 } },
+    { entity: hit, opts: { button: InputAction.IA_POINTER, hoverText: 'Talk', maxDistance: 10 } },
     () => {
-      moo(Vector3.create(SPAWN.x + 5, 1.5, SPAWN.z + 3))
+      // a player who has fired a cow is past the card: the guide says what he has to say about their chapter
+      if (crewSays('green')) return
+      playGlobal(SFX.uiClick, 0.7)
+      // HOW TO PLAY first; what startOnboarding says waits until it is put down
+      startUi.onGuide()
       startOnboarding()
     }
   )
 
-  return cow
+  // it waves every few seconds, so it reads as someone to walk up to
+  let wave = 3 // let the suit load before the first one
+  engine.addSystem((dt) => {
+    wave -= dt
+    if (wave > 0) return
+    wave = WAVE_EVERY
+    const shape = AvatarShape.getMutable(guide)
+    shape.expressionTriggerId = 'wave'
+    shape.expressionTriggerTimestamp = Date.now()
+  })
+
+  return guide
 }
 
 const PALETTE = [

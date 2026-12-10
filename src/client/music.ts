@@ -1,4 +1,31 @@
-import { AudioAnalysis, engine, Entity } from '@dcl/sdk/ecs'
+import { AudioAnalysis, engine, Entity, VideoPlayer } from '@dcl/sdk/ecs'
+
+/**
+ * The room's music volume. `level` is the player's own setting (the dock's MUSIC button);
+ * `duck` is a temporary ceiling set by whatever needs the room quiet (a radio tape, the TV).
+ * Everything that changes the music goes through here so a restore never undoes a mute.
+ */
+let player: Entity | undefined
+let level = 0.8 // what dome.ts starts the music video at
+let duck: number | null = null
+
+function applyVolume() {
+  if (player === undefined || !VideoPlayer.has(player)) return
+  VideoPlayer.getMutable(player).volume = duck === null ? level : Math.min(level, duck)
+}
+
+export const musicLevel = () => level
+
+export function setMusicLevel(value: number) {
+  level = Math.max(0, Math.min(1, value))
+  applyVolume()
+}
+
+/** Hold the music at or below `volume`; pass null to hand it back to the player's setting. */
+export function duckMusic(volume: number | null) {
+  duck = volume
+  applyVolume()
+}
 
 /**
  * Smoothed audio levels of the music video, read by every music-reactive system.
@@ -24,6 +51,9 @@ let clock = 0
 let beatCooldown = 0
 
 export function initMusic(videoEntity: Entity) {
+  player = videoEntity
+  // whatever was asked for before there was a player (the opening starts with the music off) holds from the first frame
+  applyVolume()
   AudioAnalysis.createAudioAnalysis(videoEntity, undefined, 1.4, 1.6)
 
   engine.addSystem((dt) => {

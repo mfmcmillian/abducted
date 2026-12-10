@@ -27,4 +27,8 @@ agent
 skills-lock.json
 
 sounds/auditions
+models/alien-radio.glb
+sounds/radio-tune.mp3
 models/**/*.task.json
+promo
+tests

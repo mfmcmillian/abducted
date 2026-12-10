@@ -35,10 +35,11 @@ import {
   EMOTE_COLLECTION,
   EMOTE_URNS,
   FORMATION,
+  LEADERBOARD,
   WORLD_DUNGEONS
 } from '../layout'
 import { music } from './music'
-import { toast } from './ui'
+import { hud, toast, zoomUi } from './ui'
 import { moo, playGlobal, SFX } from './sfx'
 import { FLOOR_Y, ROOT } from './root'
 import { t } from './i18n'
@@ -558,6 +559,10 @@ function createAvatarShowcase(kind: 'emote' | 'costume', position: Vector3, text
  * Invisible ring of box colliders a few metres inside the glass so nobody walks up to the
  * windows (the parallax trick outside only holds from a distance). No renderer: a hollow
  * cylinder collider is not reliable from the inside.
+ *
+ * The leaderboard is a poster on the glass, not a window, so the ring opens in front of it: the
+ * two segments facing the board are left out and a short wall on each side closes the bay, which
+ * lets players walk right up to the scores without reaching the windows either side.
  */
 export function createBarrier() {
   const RADIUS = DOME_RADIUS - 4
@@ -565,13 +570,58 @@ export function createBarrier() {
   const HEIGHT = 8
   const step = (Math.PI * 2) / SEGMENTS
   const width = 2 * RADIUS * Math.tan(step / 2) + 0.3 // slight overlap so there are no gaps
-  for (let i = 0; i < SEGMENTS; i++) {
-    const a = (i + 0.5) * step
+  const board = paneMount(LEADERBOARD).position
+  // segments are laid out from the board's bearing, so a joint (not a segment) faces its centre
+  const boardAngle = Math.atan2(board.x - CENTER.x, board.z - CENTER.z)
+  // Each segment is a deep block, not a sheet: its inner face is where the thin wall's was, the
+  // rest of it fills the gap out towards the glass. A sheet can be stepped through in one long
+  // frame (phones, and the touch joystick's sprint), a block cannot.
+  const THICK = 3
+  const INNER = RADIUS - 0.2
+  for (let i = 1; i < SEGMENTS - 1; i++) {
+    const a = boardAngle + (i + 0.5) * step
+    const r = INNER + THICK / 2
     const wall = engine.addEntity()
     Transform.create(wall, { parent: ROOT,
-      position: Vector3.create(CENTER.x + Math.sin(a) * RADIUS, HEIGHT / 2, CENTER.z + Math.cos(a) * RADIUS),
+      position: Vector3.create(CENTER.x + Math.sin(a) * r, HEIGHT / 2, CENTER.z + Math.cos(a) * r),
       rotation: Quaternion.fromEulerDegrees(0, (a * 180) / Math.PI, 0),
-      scale: Vector3.create(width, HEIGHT, 0.4)
+      scale: Vector3.create(width, HEIGHT, THICK)
+    })
+    MeshCollider.setBox(wall, ColliderLayer.CL_PHYSICS)
+  }
+
+  // Belt and braces: anyone who still ends up past the ring (or outside the glass) while walking
+  // the dome is walked back to the same bearing just inside it. Never during a round, the trip
+  // to Earth, or up at the pasture, where other code owns where the player is.
+  let wait = 0
+  engine.addSystem((dt) => {
+    wait -= dt
+    if (wait > 0 || hud.mode !== 'hidden' || zoomUi.active) return
+    const player = Transform.getOrNull(engine.PlayerEntity)
+    if (!player) return
+    const y = player.position.y - FLOOR_Y
+    if (y < -1 || y > HEIGHT + 4) return
+    const dx = player.position.x - CENTER.x
+    const dz = player.position.z - CENTER.z
+    const r = Math.hypot(dx, dz)
+    let off = Math.atan2(dx, dz) - boardAngle
+    off = Math.atan2(Math.sin(off), Math.cos(off))
+    const inBay = Math.abs(off) < step
+    if (r <= (inBay ? DOME_RADIUS + 0.8 : RADIUS + 1)) return
+    wait = 1.5
+    const back = (RADIUS - 1.6) / r
+    void movePlayerTo({ newRelativePosition: Vector3.create(CENTER.x + dx * back, FLOOR_Y + 0.2, CENTER.z + dz * back) })
+  })
+  // the bay's side walls: from the ring out to the glass, along the radius at each end of the gap
+  const depth = DOME_RADIUS + 0.5 - RADIUS
+  for (const side of [-1, 1]) {
+    const a = boardAngle + side * step
+    const r = RADIUS + depth / 2
+    const wall = engine.addEntity()
+    Transform.create(wall, { parent: ROOT,
+      position: Vector3.create(CENTER.x + Math.sin(a) * r, HEIGHT / 2, CENTER.z + Math.cos(a) * r),
+      rotation: Quaternion.fromEulerDegrees(0, (a * 180) / Math.PI, 0),
+      scale: Vector3.create(0.4, HEIGHT, depth + 0.4)
     })
     MeshCollider.setBox(wall, ColliderLayer.CL_PHYSICS)
   }
